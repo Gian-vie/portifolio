@@ -11,6 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gian V. | Software Developer & Security</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 227 135' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cfilter id='hud-drop-shadow' x='-25%25' y='-25%25' width='150%25' height='150%25'%3E%3CfeDropShadow dx='0' dy='10' stdDeviation='12' flood-color='%23000000' flood-opacity='0.95' /%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23hud-drop-shadow)'%3E%3C!-- Letra N --%3E%3Cpath d='M 11,12 H 31 L 56,80 V 12 H 74 V 110 H 54 L 29,42 V 110 H 11 Z' fill='%23ffffff' /%3E%3C!-- Underscore (_) posicionado exatamente abaixo da linha de base das letras (y=114 a 128) --%3E%3Crect x='81' y='114' width='62' height='14' fill='%23ef4444' /%3E%3C!-- Letra V --%3E%3Cpath d='M 149,12 H 168 L 184,86 L 200,12 H 219 L 194,110 H 174 Z' fill='%23ffffff' /%3E%3C/g%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -319,6 +320,36 @@
             opacity: var(--spot-opacity, 0);
             transition: opacity 0.45s ease;
             background: radial-gradient(480px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(6, 182, 212, 0.11), rgba(239, 68, 68, 0.06) 45%, transparent 80%);
+        }
+
+        /* ==========================================
+           SANTA SLEIGH 6-FRAME EASTER EGG (NIGHT-GOLD, 60PX, 10FPS)
+           ========================================== */
+        #santa-sleigh-actor {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 60px;
+            height: 24px;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            will-change: transform, opacity;
+            transform-origin: 50% 50%;
+            filter: invert(92%) sepia(18%) saturate(450%) hue-rotate(350deg) brightness(105%) contrast(98%) drop-shadow(0 0 6px rgba(253, 224, 71, 0.35));
+        }
+
+        .sleigh-svg-frame {
+            position: absolute;
+            inset: 0;
+            width: 60px;
+            height: 24px;
+            display: none;
+            pointer-events: none;
+        }
+
+        .sleigh-svg-frame.is-active {
+            display: block;
         }
     </style>
 </head>
@@ -703,6 +734,159 @@
                             <circle cx="1485" cy="935" r="1.1"/>
                         </g>
                     </svg>
+
+                    <!-- Santa Sleigh & 3 Reindeer 6-Frame SVG Animation (40px wide, Night-Gold, 10 FPS, Revealed only by Mouse Spotlight) -->
+                    <div id="santa-sleigh-actor" aria-hidden="true">
+                        <!-- Shared SVG Definitions for Sleigh Base & 6 Anatomical Reindeer Poses -->
+                        <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <!-- Sleigh Base -->
+                                <g id="sh-sleigh-base" fill="#0d0d0d">
+                                    <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+                                    <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+                                    <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+                                    <circle cx="200" cy="179" r="3.5" />
+                                    <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+                                    <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+                                    <circle cx="152" cy="138" r="11.5" />
+                                    <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+                                    <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+                                    <path d="M 141,139 C 141,127 154,124 162,131 C 150,118 132,120 114,128 C 128,132 136,135 141,139 Z" />
+                                    <circle cx="111" cy="128" r="4" />
+                                    <path d="M 156,158 L 183,145" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+                                    <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+                                    <g transform="translate(46, 176) rotate(2)">
+                                        <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                                        <polygon points="-6,8 6,8 8,13 -8,13" />
+                                        <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                                        <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                                        <polygon points="-5,24 5,24 6,27 -6,27" />
+                                    </g>
+                                </g>
+
+                                <!-- Pose 1: Ápice da Extensão -->
+                                <g id="sh-pose-1" fill="#0d0d0d">
+                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+                                    <path d="M -26,9 C -39,12 -56,15 -69,17 C -75,18 -81,17 -82,14 C -80,11 -74,13 -68,11 C -55,8 -41,5 -31,3 Z" />
+                                    <path d="M -16,12 C -29,17 -44,22 -57,25 C -63,26 -70,25 -70,22 C -68,19 -62,20 -55,17 C -43,13 -32,8 -24,6 Z" />
+                                    <path d="M 26,15 C 37,8 49,2 56,4 C 60,6 59,16 54,24 C 51,28 47,30 46,27 C 46,24 49,21 51,17 C 53,12 53,9 50,9 C 44,9 34,15 23,18 Z" />
+                                    <path d="M 32,13 C 44,4 58,-2 65,1 C 69,3 67,15 62,24 C 59,28 54,30 53,27 C 53,24 57,21 59,16 C 61,10 61,6 58,6 C 52,6 40,13 30,17 Z" />
+                                </g>
+
+                                <!-- Pose 2: Voo Amplo -->
+                                <g id="sh-pose-2" fill="#0d0d0d">
+                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+                                    <path d="M -26,10 C -36,16 -50,22 -61,26 C -66,28 -72,28 -73,25 C -71,22 -66,23 -61,20 C -50,15 -39,9 -31,4 Z" />
+                                    <path d="M -16,13 C -26,21 -38,29 -49,34 C -54,36 -61,35 -61,32 C -59,29 -54,30 -48,26 C -39,20 -30,13 -24,7 Z" />
+                                    <path d="M 25,16 C 33,11 41,6 44,8 C 46,10 44,22 39,31 C 36,35 32,38 31,35 C 31,32 34,29 36,25 C 38,19 40,14 38,13 C 35,13 28,18 22,19 Z" />
+                                    <path d="M 31,14 C 40,7 50,2 53,5 C 55,8 53,22 47,32 C 44,37 39,39 38,36 C 38,33 42,30 44,25 C 47,18 49,12 47,10 C 44,10 36,16 29,18 Z" />
+                                </g>
+
+                                <!-- Pose 3: Mergulho -->
+                                <g id="sh-pose-3" fill="#0d0d0d">
+                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+                                    <path d="M -25,12 C -31,21 -38,31 -44,39 C -47,43 -53,44 -54,41 C -53,38 -48,37 -45,32 C -39,24 -33,15 -29,6 Z" />
+                                    <path d="M -16,14 C -21,23 -26,33 -31,41 C -34,45 -40,46 -41,43 C -40,40 -35,39 -32,34 C -27,26 -23,17 -21,8 Z" />
+                                    <path d="M 23,17 C 26,24 27,32 23,41 C 21,45 16,47 15,44 C 15,41 18,39 20,34 C 22,28 21,22 18,18 Z" />
+                                    <path d="M 30,15 C 34,23 36,32 32,42 C 30,46 25,48 24,45 C 24,42 27,39 29,34 C 31,27 30,20 26,17 Z" />
+                                </g>
+
+                                <!-- Pose 4: Suspensão Recolhida -->
+                                <g id="sh-pose-4" fill="#0d0d0d">
+                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+                                    <path d="M -24,12 C -20,22 -14,31 -8,38 C -5,41 -9,45 -12,43 C -16,39 -22,30 -27,20 C -29,15 -29,10 -24,12 Z" />
+                                    <path d="M -15,14 C -10,24 -4,32 2,39 C 5,42 1,46 -2,44 C -7,40 -13,31 -18,21 C -20,16 -19,12 -15,14 Z" />
+                                    <path d="M 24,16 C 20,24 12,31 2,33 C -3,34 -6,30 -2,28 C 5,26 12,21 16,15 Z" />
+                                    <path d="M 31,15 C 26,25 17,33 6,36 C 1,37 -2,33 2,31 C 10,28 18,22 23,15 Z" />
+                                </g>
+
+                                <!-- Pose 5: Impulso Traseiro -->
+                                <g id="sh-pose-5" fill="#0d0d0d">
+                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+                                    <path d="M -26,12 C -32,22 -40,33 -47,42 C -50,46 -56,47 -57,44 C -56,41 -51,40 -48,35 C -41,26 -35,16 -30,6 Z" />
+                                    <path d="M -16,14 C -22,25 -29,36 -35,45 C -38,49 -44,50 -45,47 C -44,44 -39,43 -36,38 C -30,29 -25,19 -22,9 Z" />
+                                    <path d="M 24,16 C 32,14 40,14 42,18 C 44,22 36,32 28,36 C 24,38 20,37 21,34 C 22,31 27,30 31,26 C 35,22 36,19 33,18 C 29,18 24,19 20,19 Z" />
+                                    <path d="M 30,14 C 40,11 49,11 51,15 C 53,20 45,31 36,36 C 32,38 27,37 28,34 C 29,31 35,29 39,25 C 43,20 45,17 42,16 C 38,16 32,18 27,18 Z" />
+                                </g>
+
+                                <!-- Pose 6: Pré-Extensão Ascendente -->
+                                <g id="sh-pose-6" fill="#0d0d0d">
+                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+                                    <path d="M -26,11 C -35,18 -47,26 -57,32 C -62,35 -68,35 -69,32 C -67,29 -62,29 -57,25 C -47,19 -37,12 -30,5 Z" />
+                                    <path d="M -16,13 C -25,22 -35,31 -45,38 C -50,41 -56,40 -57,37 C -55,34 -50,34 -44,29 C -36,22 -28,15 -23,8 Z" />
+                                    <path d="M 25,16 C 35,10 45,5 49,7 C 52,9 49,21 43,29 C 40,33 36,35 35,32 C 35,29 38,26 41,22 C 43,17 44,13 42,12 C 38,12 30,17 22,19 Z" />
+                                    <path d="M 31,14 C 42,6 54,1 58,4 C 61,7 58,20 51,29 C 48,33 43,35 42,32 C 42,29 46,26 49,21 C 52,15 53,10 51,9 C 47,9 37,15 29,18 Z" />
+                                </g>
+                            </defs>
+                        </svg>
+
+                        <!-- Frame 1 -->
+                        <svg class="sleigh-svg-frame is-active" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 121,144 C 128,155 134,169 141,175 C 204,189 284,178 361,145 C 424,119 464,132 522,113 C 580,95 622,134 682,122" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 138,181 C 204,196 284,186 359,151" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+                            <use href="#sh-sleigh-base" transform="translate(80, 199) rotate(-4) translate(-140, -195)" />
+                            <use href="#sh-pose-1" transform="translate(335, 160) rotate(-21)" />
+                            <use href="#sh-pose-5" transform="translate(495, 128) rotate(-12)" />
+                            <use href="#sh-pose-3" transform="translate(655, 124) rotate(5)" />
+                        </svg>
+
+                        <!-- Frame 2 -->
+                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 122,148 C 129,158 135,172 142,177 C 205,192 285,186 362,154 C 425,126 465,112 522,102 C 580,92 622,146 682,130" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 140,183 C 205,199 285,194 360,160" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+                            <use href="#sh-sleigh-base" transform="translate(80, 200) rotate(-3) translate(-140, -195)" />
+                            <use href="#sh-pose-2" transform="translate(335, 168) rotate(-18)" />
+                            <use href="#sh-pose-6" transform="translate(495, 116) rotate(-10)" />
+                            <use href="#sh-pose-4" transform="translate(655, 132) rotate(7)" />
+                        </svg>
+
+                        <!-- Frame 3 -->
+                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 122,154 C 129,164 135,177 141,182 C 206,202 288,197 362,164 C 425,132 465,112 522,98 C 580,86 622,135 682,121" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 139,188 C 206,209 288,204 360,170" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+                            <use href="#sh-sleigh-base" transform="translate(80, 203) rotate(-1) translate(-140, -195)" />
+                            <use href="#sh-pose-3" transform="translate(335, 176) rotate(-13)" />
+                            <use href="#sh-pose-1" transform="translate(495, 110) rotate(-6)" />
+                            <use href="#sh-pose-5" transform="translate(655, 126) rotate(0)" />
+                        </svg>
+
+                        <!-- Frame 4 -->
+                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 122,161 C 129,170 135,181 141,186 C 208,211 290,206 362,171 C 425,136 465,126 522,108 C 580,92 622,118 682,107" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 139,192 C 208,218 290,213 360,177" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+                            <use href="#sh-sleigh-base" transform="translate(80, 205) rotate(1) translate(-140, -195)" />
+                            <use href="#sh-pose-4" transform="translate(335, 182) rotate(-10)" />
+                            <use href="#sh-pose-2" transform="translate(495, 118) rotate(-4)" />
+                            <use href="#sh-pose-6" transform="translate(655, 114) rotate(-3)" />
+                        </svg>
+
+                        <!-- Frame 5 -->
+                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 123,152 C 130,162 135,176 141,181 C 206,196 286,191 362,161 C 425,134 465,142 522,121 C 580,100 622,114 682,102" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 139,187 C 206,203 286,198 360,167" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+                            <use href="#sh-sleigh-base" transform="translate(80, 202) rotate(-1) translate(-140, -195)" />
+                            <use href="#sh-pose-5" transform="translate(335, 174) rotate(-16)" />
+                            <use href="#sh-pose-3" transform="translate(495, 128) rotate(-2)" />
+                            <use href="#sh-pose-1" transform="translate(655, 108) rotate(-1)" />
+                        </svg>
+
+                        <!-- Frame 6 -->
+                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 121,146 C 128,156 135,171 142,176 C 205,189 285,180 361,150 C 424,124 464,152 522,126 C 580,100 622,124 682,111" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+                            <path d="M 140,182 C 205,196 285,187 359,156" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+                            <use href="#sh-sleigh-base" transform="translate(80, 199) rotate(-3) translate(-140, -195)" />
+                            <use href="#sh-pose-6" transform="translate(335, 164) rotate(-20)" />
+                            <use href="#sh-pose-4" transform="translate(495, 135) rotate(-6)" />
+                            <use href="#sh-pose-2" transform="translate(655, 116) rotate(2)" />
+                        </svg>
+                    </div>
                 </div>
 
                 <!-- Top-Right Telemetry Status -->
@@ -1170,6 +1354,93 @@
             const activeComets = [];
             let nextCometSpawnAt = performance.now() + 4500 + Math.random() * 4000;
 
+            // ==========================================
+            // SANTA SLEIGH 6-FRAME EASTER EGG CONTROLLER
+            // ==========================================
+            const sleighActor = document.getElementById('santa-sleigh-actor');
+            const sleighFrames = sleighActor ? Array.from(sleighActor.querySelectorAll('.sleigh-svg-frame')) : [];
+            const SLEIGH_CONFIG = Object.freeze({
+                WIDTH: 60,
+                DURATION_MS: 6000,
+                FRAME_INTERVAL_MS: 100, // 10 FPS
+                MIN_INTERVAL_MS: 15000,
+                MAX_INTERVAL_MS: 20000
+            });
+
+            const sleighFlight = {
+                active: false,
+                startTime: 0,
+                nextSpawnAt: performance.now() + 15000 + Math.random() * 5000,
+                startX: -75,
+                endX: 1995,
+                baseY: 220,
+                waveAmp: 34,
+                waveCycles: 2.5,
+                phaseOffset: 0,
+                lastFrameIdx: 0
+            };
+
+            function spawnSantaSleigh(now) {
+                if (!heroEl || !sleighActor || sleighFrames.length === 0) return;
+                const heroW = heroEl.offsetWidth || window.innerWidth;
+                const heroH = heroEl.offsetHeight || window.innerHeight;
+
+                sleighFlight.active = true;
+                sleighFlight.startTime = now;
+                sleighFlight.startX = -SLEIGH_CONFIG.WIDTH - 15;
+                sleighFlight.endX = heroW + SLEIGH_CONFIG.WIDTH + 15;
+                sleighFlight.baseY = heroH * (0.16 + Math.random() * 0.56);
+                sleighFlight.waveAmp = 24 + Math.random() * 20;
+                sleighFlight.waveCycles = 2.0 + Math.random() * 1.2;
+                sleighFlight.phaseOffset = Math.random() * Math.PI * 2;
+                sleighFlight.lastFrameIdx = -1;
+                sleighActor.style.opacity = '1';
+            }
+
+            function updateAndRenderSantaSleigh(now) {
+                if (!sleighActor || sleighFrames.length === 0) return;
+
+                if (!sleighFlight.active) {
+                    if (now >= sleighFlight.nextSpawnAt) {
+                        spawnSantaSleigh(now);
+                    }
+                    return;
+                }
+
+                const elapsed = now - sleighFlight.startTime;
+                const progress = elapsed / SLEIGH_CONFIG.DURATION_MS;
+
+                if (progress >= 1) {
+                    sleighFlight.active = false;
+                    sleighActor.style.opacity = '0';
+                    sleighFlight.nextSpawnAt = now + SLEIGH_CONFIG.MIN_INTERVAL_MS + Math.random() * (SLEIGH_CONFIG.MAX_INTERVAL_MS - SLEIGH_CONFIG.MIN_INTERVAL_MS);
+                    return;
+                }
+
+                // 1. 10 FPS discrete frame switching (100ms per frame)
+                const frameIdx = Math.floor(elapsed / SLEIGH_CONFIG.FRAME_INTERVAL_MS) % sleighFrames.length;
+                if (frameIdx !== sleighFlight.lastFrameIdx) {
+                    for (let i = 0; i < sleighFrames.length; i++) {
+                        sleighFrames[i].classList.toggle('is-active', i === frameIdx);
+                    }
+                    sleighFlight.lastFrameIdx = frameIdx;
+                }
+
+                // 2. Left-to-Right sinusoidal wave trajectory (4s across screen)
+                const totalDistX = sleighFlight.endX - sleighFlight.startX;
+                const curX = sleighFlight.startX + totalDistX * progress;
+                const omega = sleighFlight.waveCycles * Math.PI * 2;
+                const waveAngle = omega * progress + sleighFlight.phaseOffset;
+                const curY = sleighFlight.baseY + Math.sin(waveAngle) * sleighFlight.waveAmp;
+
+                // 3. Dynamic pitch rotation according to ascents and descents (dy/dx derivative)
+                const dx = totalDistX;
+                const dy = Math.cos(waveAngle) * sleighFlight.waveAmp * omega;
+                const pitchDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                sleighActor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${pitchDeg.toFixed(2)}deg)`;
+            }
+
             function resizeCometsCanvas() {
                 if (!cometsCanvas) return;
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1559,6 +1830,9 @@
 
                 // Render occasional shooting stars / comets exclusively during Standby Orbit mode
                 updateAndRenderComets(now, orbitBlend);
+
+                // Update & render Santa Sleigh 6-frame wave flight inside Hero spotlight layer
+                updateAndRenderSantaSleigh(now);
 
                 // Fade & scale out central N_V standby logo as soon as scrolling begins
                 if (standbyLogo && !standbyDismissed) {
