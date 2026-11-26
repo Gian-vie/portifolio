@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Diretriz de Confidencialidade e Integridade (CIA): CSP estrita, zero requisições externas -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:;">
+  <title>Animação 6 Quadros SVG — Trenó &amp; Renas Anatômicas em Onda Assíncrona</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-stage: #f8fafc;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: #334155;
+      --stage-grid: rgba(15, 23, 42, 0.05);
+      --silhouette-filter: none;
+      --stage-sky: linear-gradient(180deg, #cbd5e1 0%, #e2e8f0 60%, #f8fafc 100%);
+    }
+
+    [data-theme="night-gold"] {
+      --bg-stage: #090d16;
+      --stage-grid: rgba(255, 255, 255, 0.04);
+      --silhouette-filter: invert(92%) sepia(18%) saturate(450%) hue-rotate(350deg) brightness(105%) contrast(98%) drop-shadow(0 0 6px rgba(253, 224, 71, 0.35));
+      --stage-sky: radial-gradient(circle at 85% 25%, #1e293b 0%, #090d16 70%);
+    }
+
+    [data-theme="daylight"] {
+      --bg-stage: #ffffff;
+      --stage-grid: rgba(15, 23, 42, 0.04);
+      --silhouette-filter: none;
+      --stage-sky: linear-gradient(180deg, #f1f5f9 0%, #ffffff 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg-panel);
+      padding: 1rem 1.25rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .status-badges {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Palco Principal */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 0.85rem;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--stage-sky);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+      transition: background 0.3s ease;
+    }
+
+    .stage-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .moon-decor {
+      position: absolute;
+      right: 7%;
+      top: 14%;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.6);
+      pointer-events: none;
+      opacity: 0.65;
+      transition: opacity 0.3s ease;
+    }
+
+    [data-theme="night-gold"] .moon-decor {
+      background: rgba(254, 240, 138, 0.14);
+      box-shadow: 0 0 40px rgba(254, 240, 138, 0.24);
+      opacity: 1;
+    }
+
+    .svg-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 800 / 320;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      filter: var(--silhouette-filter);
+      pointer-events: none;
+    }
+
+    .frame-svg.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .frame-svg.is-onion {
+      opacity: 0.18;
+      visibility: visible;
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      padding: 0.3rem 0.65rem;
+      border-radius: 0.5rem;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .phase-telemetry {
+      position: absolute;
+      bottom: 0.65rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+    }
+
+    .telemetry-chip {
+      background: rgba(15, 23, 42, 0.76);
+      color: #e2e8f0;
+      padding: 0.22rem 0.55rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    /* Painel de Controles */
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #1e293b;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.active-toggle {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .frame-selector {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.35rem;
+    }
+
+    .frame-btn {
+      padding: 0.48rem 0;
+      font-family: ui-monospace, monospace;
+    }
+
+    .frame-btn.current {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Inspetor de Código SVG e Exportação */
+    .inspector-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .inspector-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .inspector-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .code-Viewer {
+      width: 100%;
+      height: 150px;
+      background: #090d16;
+      color: #38bdf8;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Galeria de Quadros */
+    .frames-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .frame-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .frame-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      min-height: 2.4em;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: auto;
+    }
+
+    .card-actions button {
+      flex: 1;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.76rem;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.75rem 1.1rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast-msg.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="twilight">
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Animação 6 Frames SVG — Rena Anatômica &amp; Onda Assíncrona (120°)</h1>
+        <p>Galhada ramificada de 8 pontas, patas em curvas Bézier fechadas e rédeas elásticas acompanhando cada pescoço</p>
+      </div>
+      <div class="status-badges">
+        <span class="badge" id="engineStatusBadge">Motor: Ativo (rAF)</span>
+        <span class="badge">Anatomia F2 Base</span>
+        <span class="badge">800×320 viewBox</span>
+      </div>
+    </header>
+
+    <!-- Palco Principal com os 6 SVGs Independentes + Camada Smooth 60 FPS + Camada F2 Base Uníssono -->
+    <div class="stage-wrapper" id="stageWrapper">
+      <div class="stage-grid-overlay"></div>
+      <div class="moon-decor"></div>
+
+      <div class="svg-viewport" id="svgViewport">
+
+        <!-- =========================================================================================
+             FRAME 1 (Onda Assíncrona):
+             - Rena 1 (Trás,   X=335, Y=160, rot=-21°): Fase 1 (Ápice da Extensão / Salto Alto)
+             - Rena 2 (Meio,   X=495, Y=128, rot=-12°): Fase 5 (Impulso Traseiro / Subida)
+             - Rena 3 (Frente, X=655, Y=124, rot=+5° ): Fase 3 (Mergulho / Apoio Dianteiro)
+             - Trenó  (Base,   X=80,  Y=199, rot=-4° ): Lanterna rotate(5°)
+             ========================================================================================= -->
+        <svg id="svg-frame-1" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sleigh-f1" fill="#0d0d0d">
+              <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+              <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+              <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+              <!-- Olhal/argola de ancoragem frontal no bico do trenó para conexão sólida com as rédeas -->
+              <circle cx="200" cy="179" r="3.5" />
+              <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+              <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+              <circle cx="152" cy="138" r="11.5" />
+              <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+              <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+              <path d="M 141,139 C 141,127 154,124 162,131 C 149,116 130,121 112,131 C 126,134 135,136 141,139 Z" />
+              <circle cx="109" cy="131" r="4" />
+              <path d="M 156,158 L 184,143" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+              <g transform="translate(46, 176) rotate(5)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                <polygon points="-6,8 6,8 8,13 -8,13" />
+                <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                <polygon points="-5,24 5,24 6,27 -6,27" />
+              </g>
+            </g>
+
+            <!-- Fase 1 Anatômica (Ápice da Extensão / Salto Alto) -->
+            <g id="f1-deer-rear" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <!-- Patas traseiras em extensão máxima horizontal -->
+              <path d="M -26,9 C -39,12 -56,15 -69,17 C -75,18 -81,17 -82,14 C -80,11 -74,13 -68,11 C -55,8 -41,5 -31,3 Z" />
+              <path d="M -16,12 C -29,17 -44,22 -57,25 C -63,26 -70,25 -70,22 C -68,19 -62,20 -55,17 C -43,13 -32,8 -24,6 Z" />
+              <!-- Patas dianteiras lançadas bem à frente no ápice -->
+              <path d="M 26,15 C 37,8 49,2 56,4 C 60,6 59,16 54,24 C 51,28 47,30 46,27 C 46,24 49,21 51,17 C 53,12 53,9 50,9 C 44,9 34,15 23,18 Z" />
+              <path d="M 32,13 C 44,4 58,-2 65,1 C 69,3 67,15 62,24 C 59,28 54,30 53,27 C 53,24 57,21 59,16 C 61,10 61,6 58,6 C 52,6 40,13 30,17 Z" />
+            </g>
+
+            <!-- Fase 5 Anatômica (Impulso Traseiro / Subida) -->
+            <g id="f1-deer-mid" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <!-- Patas traseiras empurrando forte para baixo e para trás -->
+              <path d="M -26,12 C -32,22 -40,33 -47,42 C -50,46 -56,47 -57,44 C -56,41 -51,40 -48,35 C -41,26 -35,16 -30,6 Z" />
+              <path d="M -16,14 C -22,25 -29,36 -35,45 C -38,49 -44,50 -45,47 C -44,44 -39,43 -36,38 C -30,29 -25,19 -22,9 Z" />
+              <!-- Patas dianteiras elevando os joelhos flexionados para frente -->
+              <path d="M 24,16 C 32,14 40,14 42,18 C 44,22 36,32 28,36 C 24,38 20,37 21,34 C 22,31 27,30 31,26 C 35,22 36,19 33,18 C 29,18 24,19 20,19 Z" />
+              <path d="M 30,14 C 40,11 49,11 51,15 C 53,20 45,31 36,36 C 32,38 27,37 28,34 C 29,31 35,29 39,25 C 43,20 45,17 42,16 C 38,16 32,18 27,18 Z" />
+            </g>
+
+            <!-- Fase 3 Anatômica (Mergulho / Apoio Dianteiro) -->
+            <g id="f1-deer-lead" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <!-- Patas traseiras descendo e começando a recolher sob o quadril -->
+              <path d="M -25,12 C -31,21 -38,31 -44,39 C -47,43 -53,44 -54,41 C -53,38 -48,37 -45,32 C -39,24 -33,15 -29,6 Z" />
+              <path d="M -16,14 C -21,23 -26,33 -31,41 C -34,45 -40,46 -41,43 C -40,40 -35,39 -32,34 C -27,26 -23,17 -21,8 Z" />
+              <!-- Patas dianteiras estendidas para baixo/trás puxando o ar -->
+              <path d="M 23,17 C 26,24 27,32 23,41 C 21,45 16,47 15,44 C 15,41 18,39 20,34 C 22,28 21,22 18,18 Z" />
+              <path d="M 30,15 C 34,23 36,32 32,42 C 30,46 25,48 24,45 C 24,42 27,39 29,34 C 31,27 30,20 26,17 Z" />
+            </g>
+          </defs>
+
+          <!-- Rédeas Frame 1: Saindo diretamente da mão do Noel (121,144), passando pela voluta frontal do trenó (141,175) e seguindo às 3 renas -->
+          <path d="M 121,144 C 128,155 134,169 141,175 C 204,189 284,178 361,145 C 424,119 464,132 522,113 C 580,95 622,134 682,122" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path d="M 138,181 C 204,196 284,186 359,151" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <use href="#sleigh-f1" transform="translate(80, 199) rotate(-4) translate(-140, -195)" />
+          <use href="#f1-deer-rear" transform="translate(335, 160) rotate(-21)" />
+          <use href="#f1-deer-mid" transform="translate(495, 128) rotate(-12)" />
+          <use href="#f1-deer-lead" transform="translate(655, 124) rotate(5)" />
+        </svg>
+
+        <!-- =========================================================================================
+             FRAME 2 (Onda Assíncrona):
+             - Rena 1 (Trás,   X=335, Y=168, rot=-18°): Fase 2 (Voo Amplo - Geometria Exata do Usuário)
+             - Rena 2 (Meio,   X=495, Y=116, rot=-10°): Fase 6 (Pré-Extensão Ascendente)
+             - Rena 3 (Frente, X=655, Y=132, rot=+7° ): Fase 4 (Suspensão Recolhida no Vale)
+             - Trenó  (Base,   X=80,  Y=200, rot=-3° ): Lanterna rotate(3°)
+             ========================================================================================= -->
+        <svg id="svg-frame-2" class="frame-svg is-active" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sleigh-f2" fill="#0d0d0d">
+              <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+              <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+              <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+              <!-- Olhal/argola de ancoragem frontal no bico do trenó -->
+              <circle cx="200" cy="179" r="3.5" />
+              <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+              <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+              <circle cx="152" cy="138" r="11.5" />
+              <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+              <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+              <path d="M 141,139 C 141,127 154,124 162,131 C 150,118 132,120 114,128 C 128,132 136,135 141,139 Z" />
+              <circle cx="111" cy="128" r="4" />
+              <path d="M 156,158 L 183,145" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+              <g transform="translate(46, 176) rotate(3)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                <polygon points="-6,8 6,8 8,13 -8,13" />
+                <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                <polygon points="-5,24 5,24 6,27 -6,27" />
+              </g>
+            </g>
+
+            <!-- Fase 2 Anatômica (Exatamente a geometria base fornecida pelo usuário) -->
+            <g id="f2-deer-rear" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,10 C -36,16 -50,22 -61,26 C -66,28 -72,28 -73,25 C -71,22 -66,23 -61,20 C -50,15 -39,9 -31,4 Z" />
+              <path d="M -16,13 C -26,21 -38,29 -49,34 C -54,36 -61,35 -61,32 C -59,29 -54,30 -48,26 C -39,20 -30,13 -24,7 Z" />
+              <path d="M 25,16 C 33,11 41,6 44,8 C 46,10 44,22 39,31 C 36,35 32,38 31,35 C 31,32 34,29 36,25 C 38,19 40,14 38,13 C 35,13 28,18 22,19 Z" />
+              <path d="M 31,14 C 40,7 50,2 53,5 C 55,8 53,22 47,32 C 44,37 39,39 38,36 C 38,33 42,30 44,25 C 47,18 49,12 47,10 C 44,10 36,16 29,18 Z" />
+            </g>
+
+            <!-- Fase 6 Anatômica (Pré-Extensão Ascendente) -->
+            <g id="f2-deer-mid" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <!-- Patas traseiras abrindo em propulsão diagonal -->
+              <path d="M -26,11 C -35,18 -47,26 -57,32 C -62,35 -68,35 -69,32 C -67,29 -62,29 -57,25 C -47,19 -37,12 -30,5 Z" />
+              <path d="M -16,13 C -25,22 -35,31 -45,38 C -50,41 -56,40 -57,37 C -55,34 -50,34 -44,29 C -36,22 -28,15 -23,8 Z" />
+              <!-- Patas dianteiras desdobrando para frente rumo ao ápice -->
+              <path d="M 25,16 C 35,10 45,5 49,7 C 52,9 49,21 43,29 C 40,33 36,35 35,32 C 35,29 38,26 41,22 C 43,17 44,13 42,12 C 38,12 30,17 22,19 Z" />
+              <path d="M 31,14 C 42,6 54,1 58,4 C 61,7 58,20 51,29 C 48,33 43,35 42,32 C 42,29 46,26 49,21 C 52,15 53,10 51,9 C 47,9 37,15 29,18 Z" />
+            </g>
+
+            <!-- Fase 4 Anatômica (Suspensão Recolhida / Compressão no Vale) -->
+            <g id="f2-deer-lead" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <!-- Patas traseiras recolhidas para frente sob o ventre -->
+              <path d="M -24,12 C -20,22 -14,31 -8,38 C -5,41 -9,45 -12,43 C -16,39 -22,30 -27,20 C -29,15 -29,10 -24,12 Z" />
+              <path d="M -15,14 C -10,24 -4,32 2,39 C 5,42 1,46 -2,44 C -7,40 -13,31 -18,21 C -20,16 -19,12 -15,14 Z" />
+              <!-- Patas dianteiras dobradas para trás junto ao peito -->
+              <path d="M 24,16 C 20,24 12,31 2,33 C -3,34 -6,30 -2,28 C 5,26 12,21 16,15 Z" />
+              <path d="M 31,15 C 26,25 17,33 6,36 C 1,37 -2,33 2,31 C 10,28 18,22 23,15 Z" />
+            </g>
+          </defs>
+
+          <!-- Rédeas Frame 2: Ancoradas diretamente na mão do Noel (122,148) e na voluta frontal do trenó (142,177 / 140,183) até as 3 renas -->
+          <path d="M 122,148 C 129,158 135,172 142,177 C 205,192 285,186 362,154 C 425,126 465,112 522,102 C 580,92 622,146 682,130" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path d="M 140,183 C 205,199 285,194 360,160" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <use href="#sleigh-f2" transform="translate(80, 200) rotate(-3) translate(-140, -195)" />
+          <use href="#f2-deer-rear" transform="translate(335, 168) rotate(-18)" />
+          <use href="#f2-deer-mid" transform="translate(495, 116) rotate(-10)" />
+          <use href="#f2-deer-lead" transform="translate(655, 132) rotate(7)" />
+        </svg>
+
+        <!-- =========================================================================================
+             FRAME 3 (Onda Assíncrona):
+             - Rena 1 (Trás,   X=335, Y=176, rot=-13°): Fase 3 (Mergulho / Apoio Dianteiro)
+             - Rena 2 (Meio,   X=495, Y=110, rot=-6° ): Fase 1 (Ápice da Extensão / Salto Alto)
+             - Rena 3 (Frente, X=655, Y=126, rot=0°  ): Fase 5 (Impulso Traseiro / Subida)
+             - Trenó  (Base,   X=80,  Y=203, rot=-1° ): Lanterna rotate(-2°)
+             ========================================================================================= -->
+        <svg id="svg-frame-3" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sleigh-f3" fill="#0d0d0d">
+              <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+              <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+              <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+              <!-- Olhal/argola de ancoragem frontal no bico do trenó -->
+              <circle cx="200" cy="179" r="3.5" />
+              <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+              <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+              <circle cx="152" cy="138" r="11.5" />
+              <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+              <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+              <path d="M 141,139 C 141,127 154,124 162,131 C 151,117 133,118 115,124 C 128,129 136,134 141,139 Z" />
+              <circle cx="112" cy="123" r="4" />
+              <path d="M 156,158 L 182,147" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+              <g transform="translate(46, 176) rotate(-2)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                <polygon points="-6,8 6,8 8,13 -8,13" />
+                <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                <polygon points="-5,24 5,24 6,27 -6,27" />
+              </g>
+            </g>
+
+            <!-- Rena 1 em Fase 3 (Mergulho) -->
+            <g id="f3-deer-rear" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -25,12 C -31,21 -38,31 -44,39 C -47,43 -53,44 -54,41 C -53,38 -48,37 -45,32 C -39,24 -33,15 -29,6 Z" />
+              <path d="M -16,14 C -21,23 -26,33 -31,41 C -34,45 -40,46 -41,43 C -40,40 -35,39 -32,34 C -27,26 -23,17 -21,8 Z" />
+              <path d="M 23,17 C 26,24 27,32 23,41 C 21,45 16,47 15,44 C 15,41 18,39 20,34 C 22,28 21,22 18,18 Z" />
+              <path d="M 30,15 C 34,23 36,32 32,42 C 30,46 25,48 24,45 C 24,42 27,39 29,34 C 31,27 30,20 26,17 Z" />
+            </g>
+
+            <!-- Rena 2 em Fase 1 (Ápice da Extensão) -->
+            <g id="f3-deer-mid" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,9 C -39,12 -56,15 -69,17 C -75,18 -81,17 -82,14 C -80,11 -74,13 -68,11 C -55,8 -41,5 -31,3 Z" />
+              <path d="M -16,12 C -29,17 -44,22 -57,25 C -63,26 -70,25 -70,22 C -68,19 -62,20 -55,17 C -43,13 -32,8 -24,6 Z" />
+              <path d="M 26,15 C 37,8 49,2 56,4 C 60,6 59,16 54,24 C 51,28 47,30 46,27 C 46,24 49,21 51,17 C 53,12 53,9 50,9 C 44,9 34,15 23,18 Z" />
+              <path d="M 32,13 C 44,4 58,-2 65,1 C 69,3 67,15 62,24 C 59,28 54,30 53,27 C 53,24 57,21 59,16 C 61,10 61,6 58,6 C 52,6 40,13 30,17 Z" />
+            </g>
+
+            <!-- Rena 3 em Fase 5 (Impulso Traseiro) -->
+            <g id="f3-deer-lead" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,12 C -32,22 -40,33 -47,42 C -50,46 -56,47 -57,44 C -56,41 -51,40 -48,35 C -41,26 -35,16 -30,6 Z" />
+              <path d="M -16,14 C -22,25 -29,36 -35,45 C -38,49 -44,50 -45,47 C -44,44 -39,43 -36,38 C -30,29 -25,19 -22,9 Z" />
+              <path d="M 24,16 C 32,14 40,14 42,18 C 44,22 36,32 28,36 C 24,38 20,37 21,34 C 22,31 27,30 31,26 C 35,22 36,19 33,18 C 29,18 24,19 20,19 Z" />
+              <path d="M 30,14 C 40,11 49,11 51,15 C 53,20 45,31 36,36 C 32,38 27,37 28,34 C 29,31 35,29 39,25 C 43,20 45,17 42,16 C 38,16 32,18 27,18 Z" />
+            </g>
+          </defs>
+
+          <!-- Rédeas Frame 3: Ancoradas diretamente na mão do Noel (122,154) e na voluta frontal do trenó (141,182 / 139,188) -->
+          <path d="M 122,154 C 129,164 135,177 141,182 C 206,202 288,197 362,164 C 425,132 465,112 522,98 C 580,86 622,135 682,121" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path d="M 139,188 C 206,209 288,204 360,170" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <use href="#sleigh-f3" transform="translate(80, 203) rotate(-1) translate(-140, -195)" />
+          <use href="#f3-deer-rear" transform="translate(335, 176) rotate(-13)" />
+          <use href="#f3-deer-mid" transform="translate(495, 110) rotate(-6)" />
+          <use href="#f3-deer-lead" transform="translate(655, 126) rotate(0)" />
+        </svg>
+
+        <!-- =========================================================================================
+             FRAME 4 (Onda Assíncrona):
+             - Rena 1 (Trás,   X=335, Y=182, rot=-10°): Fase 4 (Suspensão Recolhida no Vale)
+             - Rena 2 (Meio,   X=495, Y=118, rot=-4° ): Fase 2 (Voo Amplo)
+             - Rena 3 (Frente, X=655, Y=114, rot=-3° ): Fase 6 (Pré-Extensão Ascendente)
+             - Trenó  (Base,   X=80,  Y=205, rot=+1° ): Lanterna rotate(-6°)
+             ========================================================================================= -->
+        <svg id="svg-frame-4" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sleigh-f4" fill="#0d0d0d">
+              <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+              <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+              <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+              <!-- Olhal/argola de ancoragem frontal no bico do trenó -->
+              <circle cx="200" cy="179" r="3.5" />
+              <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+              <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+              <circle cx="152" cy="138" r="11.5" />
+              <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+              <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+              <path d="M 141,139 C 141,127 154,124 162,131 C 152,115 134,114 117,119 C 129,126 136,133 141,139 Z" />
+              <circle cx="114" cy="118" r="4" />
+              <path d="M 156,158 L 181,150" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+              <g transform="translate(46, 176) rotate(-6)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                <polygon points="-6,8 6,8 8,13 -8,13" />
+                <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                <polygon points="-5,24 5,24 6,27 -6,27" />
+              </g>
+            </g>
+
+            <!-- Rena 1 em Fase 4 (Suspensão Recolhida) -->
+            <g id="f4-deer-rear" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -24,12 C -20,22 -14,31 -8,38 C -5,41 -9,45 -12,43 C -16,39 -22,30 -27,20 C -29,15 -29,10 -24,12 Z" />
+              <path d="M -15,14 C -10,24 -4,32 2,39 C 5,42 1,46 -2,44 C -7,40 -13,31 -18,21 C -20,16 -19,12 -15,14 Z" />
+              <path d="M 24,16 C 20,24 12,31 2,33 C -3,34 -6,30 -2,28 C 5,26 12,21 16,15 Z" />
+              <path d="M 31,15 C 26,25 17,33 6,36 C 1,37 -2,33 2,31 C 10,28 18,22 23,15 Z" />
+            </g>
+
+            <!-- Rena 2 em Fase 2 (Voo Amplo) -->
+            <g id="f4-deer-mid" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,10 C -36,16 -50,22 -61,26 C -66,28 -72,28 -73,25 C -71,22 -66,23 -61,20 C -50,15 -39,9 -31,4 Z" />
+              <path d="M -16,13 C -26,21 -38,29 -49,34 C -54,36 -61,35 -61,32 C -59,29 -54,30 -48,26 C -39,20 -30,13 -24,7 Z" />
+              <path d="M 25,16 C 33,11 41,6 44,8 C 46,10 44,22 39,31 C 36,35 32,38 31,35 C 31,32 34,29 36,25 C 38,19 40,14 38,13 C 35,13 28,18 22,19 Z" />
+              <path d="M 31,14 C 40,7 50,2 53,5 C 55,8 53,22 47,32 C 44,37 39,39 38,36 C 38,33 42,30 44,25 C 47,18 49,12 47,10 C 44,10 36,16 29,18 Z" />
+            </g>
+
+            <!-- Rena 3 em Fase 6 (Pré-Extensão Ascendente) -->
+            <g id="f4-deer-lead" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,11 C -35,18 -47,26 -57,32 C -62,35 -68,35 -69,32 C -67,29 -62,29 -57,25 C -47,19 -37,12 -30,5 Z" />
+              <path d="M -16,13 C -25,22 -35,31 -45,38 C -50,41 -56,40 -57,37 C -55,34 -50,34 -44,29 C -36,22 -28,15 -23,8 Z" />
+              <path d="M 25,16 C 35,10 45,5 49,7 C 52,9 49,21 43,29 C 40,33 36,35 35,32 C 35,29 38,26 41,22 C 43,17 44,13 42,12 C 38,12 30,17 22,19 Z" />
+              <path d="M 31,14 C 42,6 54,1 58,4 C 61,7 58,20 51,29 C 48,33 43,35 42,32 C 42,29 46,26 49,21 C 52,15 53,10 51,9 C 47,9 37,15 29,18 Z" />
+            </g>
+          </defs>
+
+          <!-- Rédeas Frame 4: Ancoradas diretamente na mão do Noel (122,161) e na voluta frontal do trenó (141,186 / 139,192) com catenária na Rena 1 -->
+          <path d="M 122,161 C 129,170 135,181 141,186 C 208,211 290,206 362,171 C 425,136 465,126 522,108 C 580,92 622,118 682,107" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path d="M 139,192 C 208,218 290,213 360,177" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <use href="#sleigh-f4" transform="translate(80, 205) rotate(1) translate(-140, -195)" />
+          <use href="#f4-deer-rear" transform="translate(335, 182) rotate(-10)" />
+          <use href="#f4-deer-mid" transform="translate(495, 118) rotate(-4)" />
+          <use href="#f4-deer-lead" transform="translate(655, 114) rotate(-3)" />
+        </svg>
+
+        <!-- =========================================================================================
+             FRAME 5 (Onda Assíncrona):
+             - Rena 1 (Trás,   X=335, Y=174, rot=-16°): Fase 5 (Impulso Traseiro / Subida)
+             - Rena 2 (Meio,   X=495, Y=128, rot=-2° ): Fase 3 (Mergulho / Apoio Dianteiro)
+             - Rena 3 (Frente, X=655, Y=108, rot=-1° ): Fase 1 (Ápice da Extensão / Salto Alto)
+             - Trenó  (Base,   X=80,  Y=202, rot=-1° ): Lanterna rotate(0°)
+             ========================================================================================= -->
+        <svg id="svg-frame-5" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sleigh-f5" fill="#0d0d0d">
+              <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+              <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+              <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+              <!-- Olhal/argola de ancoragem frontal no bico do trenó -->
+              <circle cx="200" cy="179" r="3.5" />
+              <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+              <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+              <circle cx="152" cy="138" r="11.5" />
+              <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+              <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+              <path d="M 141,139 C 141,127 154,124 162,131 C 150,117 132,120 114,128 C 128,132 136,135 141,139 Z" />
+              <circle cx="111" cy="128" r="4" />
+              <path d="M 156,158 L 183,146" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+              <g transform="translate(46, 176) rotate(0)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                <polygon points="-6,8 6,8 8,13 -8,13" />
+                <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                <polygon points="-5,24 5,24 6,27 -6,27" />
+              </g>
+            </g>
+
+            <!-- Rena 1 em Fase 5 (Impulso Traseiro) -->
+            <g id="f5-deer-rear" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,12 C -32,22 -40,33 -47,42 C -50,46 -56,47 -57,44 C -56,41 -51,40 -48,35 C -41,26 -35,16 -30,6 Z" />
+              <path d="M -16,14 C -22,25 -29,36 -35,45 C -38,49 -44,50 -45,47 C -44,44 -39,43 -36,38 C -30,29 -25,19 -22,9 Z" />
+              <path d="M 24,16 C 32,14 40,14 42,18 C 44,22 36,32 28,36 C 24,38 20,37 21,34 C 22,31 27,30 31,26 C 35,22 36,19 33,18 C 29,18 24,19 20,19 Z" />
+              <path d="M 30,14 C 40,11 49,11 51,15 C 53,20 45,31 36,36 C 32,38 27,37 28,34 C 29,31 35,29 39,25 C 43,20 45,17 42,16 C 38,16 32,18 27,18 Z" />
+            </g>
+
+            <!-- Rena 2 em Fase 3 (Mergulho) -->
+            <g id="f5-deer-mid" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -25,12 C -31,21 -38,31 -44,39 C -47,43 -53,44 -54,41 C -53,38 -48,37 -45,32 C -39,24 -33,15 -29,6 Z" />
+              <path d="M -16,14 C -21,23 -26,33 -31,41 C -34,45 -40,46 -41,43 C -40,40 -35,39 -32,34 C -27,26 -23,17 -21,8 Z" />
+              <path d="M 23,17 C 26,24 27,32 23,41 C 21,45 16,47 15,44 C 15,41 18,39 20,34 C 22,28 21,22 18,18 Z" />
+              <path d="M 30,15 C 34,23 36,32 32,42 C 30,46 25,48 24,45 C 24,42 27,39 29,34 C 31,27 30,20 26,17 Z" />
+            </g>
+
+            <!-- Rena 3 em Fase 1 (Ápice da Extensão) -->
+            <g id="f5-deer-lead" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,9 C -39,12 -56,15 -69,17 C -75,18 -81,17 -82,14 C -80,11 -74,13 -68,11 C -55,8 -41,5 -31,3 Z" />
+              <path d="M -16,12 C -29,17 -44,22 -57,25 C -63,26 -70,25 -70,22 C -68,19 -62,20 -55,17 C -43,13 -32,8 -24,6 Z" />
+              <path d="M 26,15 C 37,8 49,2 56,4 C 60,6 59,16 54,24 C 51,28 47,30 46,27 C 46,24 49,21 51,17 C 53,12 53,9 50,9 C 44,9 34,15 23,18 Z" />
+              <path d="M 32,13 C 44,4 58,-2 65,1 C 69,3 67,15 62,24 C 59,28 54,30 53,27 C 53,24 57,21 59,16 C 61,10 61,6 58,6 C 52,6 40,13 30,17 Z" />
+            </g>
+          </defs>
+
+          <!-- Rédeas Frame 5: Ancoradas diretamente na mão do Noel (123,152) e na voluta frontal do trenó (141,181 / 139,187) -->
+          <path d="M 123,152 C 130,162 135,176 141,181 C 206,196 286,191 362,161 C 425,134 465,142 522,121 C 580,100 622,114 682,102" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path d="M 139,187 C 206,203 286,198 360,167" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <use href="#sleigh-f5" transform="translate(80, 202) rotate(-1) translate(-140, -195)" />
+          <use href="#f5-deer-rear" transform="translate(335, 174) rotate(-16)" />
+          <use href="#f5-deer-mid" transform="translate(495, 128) rotate(-2)" />
+          <use href="#f5-deer-lead" transform="translate(655, 108) rotate(-1)" />
+        </svg>
+
+        <!-- =========================================================================================
+             FRAME 6 (Onda Assíncrona):
+             - Rena 1 (Trás,   X=335, Y=164, rot=-20°): Fase 6 (Pré-Extensão Ascendente)
+             - Rena 2 (Meio,   X=495, Y=135, rot=-6° ): Fase 4 (Suspensão Recolhida no Vale)
+             - Rena 3 (Frente, X=655, Y=116, rot=+2° ): Fase 2 (Voo Amplo)
+             - Trenó  (Base,   X=80,  Y=199, rot=-3° ): Lanterna rotate(4°)
+             ========================================================================================= -->
+        <svg id="svg-frame-6" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sleigh-f6" fill="#0d0d0d">
+              <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+              <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+              <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+              <!-- Olhal/argola de ancoragem frontal no bico do trenó -->
+              <circle cx="200" cy="179" r="3.5" />
+              <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+              <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+              <circle cx="152" cy="138" r="11.5" />
+              <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+              <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+              <path d="M 141,139 C 141,127 154,124 162,131 C 149,117 130,121 112,131 C 126,134 135,136 141,139 Z" />
+              <circle cx="109" cy="131" r="4" />
+              <path d="M 156,158 L 183,144" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+              <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+              <g transform="translate(46, 176) rotate(4)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+                <polygon points="-6,8 6,8 8,13 -8,13" />
+                <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+                <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+                <polygon points="-5,24 5,24 6,27 -6,27" />
+              </g>
+            </g>
+
+            <!-- Rena 1 em Fase 6 (Pré-Extensão Ascendente) -->
+            <g id="f6-deer-rear" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,11 C -35,18 -47,26 -57,32 C -62,35 -68,35 -69,32 C -67,29 -62,29 -57,25 C -47,19 -37,12 -30,5 Z" />
+              <path d="M -16,13 C -25,22 -35,31 -45,38 C -50,41 -56,40 -57,37 C -55,34 -50,34 -44,29 C -36,22 -28,15 -23,8 Z" />
+              <path d="M 25,16 C 35,10 45,5 49,7 C 52,9 49,21 43,29 C 40,33 36,35 35,32 C 35,29 38,26 41,22 C 43,17 44,13 42,12 C 38,12 30,17 22,19 Z" />
+              <path d="M 31,14 C 42,6 54,1 58,4 C 61,7 58,20 51,29 C 48,33 43,35 42,32 C 42,29 46,26 49,21 C 52,15 53,10 51,9 C 47,9 37,15 29,18 Z" />
+            </g>
+
+            <!-- Rena 2 em Fase 4 (Suspensão Recolhida) -->
+            <g id="f6-deer-mid" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -24,12 C -20,22 -14,31 -8,38 C -5,41 -9,45 -12,43 C -16,39 -22,30 -27,20 C -29,15 -29,10 -24,12 Z" />
+              <path d="M -15,14 C -10,24 -4,32 2,39 C 5,42 1,46 -2,44 C -7,40 -13,31 -18,21 C -20,16 -19,12 -15,14 Z" />
+              <path d="M 24,16 C 20,24 12,31 2,33 C -3,34 -6,30 -2,28 C 5,26 12,21 16,15 Z" />
+              <path d="M 31,15 C 26,25 17,33 6,36 C 1,37 -2,33 2,31 C 10,28 18,22 23,15 Z" />
+            </g>
+
+            <!-- Rena 3 em Fase 2 (Voo Amplo) -->
+            <g id="f6-deer-lead" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,10 C -36,16 -50,22 -61,26 C -66,28 -72,28 -73,25 C -71,22 -66,23 -61,20 C -50,15 -39,9 -31,4 Z" />
+              <path d="M -16,13 C -26,21 -38,29 -49,34 C -54,36 -61,35 -61,32 C -59,29 -54,30 -48,26 C -39,20 -30,13 -24,7 Z" />
+              <path d="M 25,16 C 33,11 41,6 44,8 C 46,10 44,22 39,31 C 36,35 32,38 31,35 C 31,32 34,29 36,25 C 38,19 40,14 38,13 C 35,13 28,18 22,19 Z" />
+              <path d="M 31,14 C 40,7 50,2 53,5 C 55,8 53,22 47,32 C 44,37 39,39 38,36 C 38,33 42,30 44,25 C 47,18 49,12 47,10 C 44,10 36,16 29,18 Z" />
+            </g>
+          </defs>
+
+          <!-- Rédeas Frame 6: Ancoradas diretamente na mão do Noel (121,146) e na voluta frontal do trenó (142,176 / 140,182) -->
+          <path d="M 121,146 C 128,156 135,171 142,176 C 205,189 285,180 361,150 C 424,124 464,152 522,126 C 580,100 622,124 682,111" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path d="M 140,182 C 205,196 285,187 359,156" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <use href="#sleigh-f6" transform="translate(80, 199) rotate(-3) translate(-140, -195)" />
+          <use href="#f6-deer-rear" transform="translate(335, 164) rotate(-20)" />
+          <use href="#f6-deer-mid" transform="translate(495, 135) rotate(-6)" />
+          <use href="#f6-deer-lead" transform="translate(655, 116) rotate(2)" />
+        </svg>
+
+        <!-- =========================================================================================
+             CAMADA OPCIONAL: Interpolação Contínua 60 FPS com as 6 Poses da Rena Anatômica
+             ========================================================================================= -->
+        <svg id="svg-smooth-wave" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%">
+          <defs>
+            <g id="sw-pose-1" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,9 C -39,12 -56,15 -69,17 C -75,18 -81,17 -82,14 C -80,11 -74,13 -68,11 C -55,8 -41,5 -31,3 Z" />
+              <path d="M -16,12 C -29,17 -44,22 -57,25 C -63,26 -70,25 -70,22 C -68,19 -62,20 -55,17 C -43,13 -32,8 -24,6 Z" />
+              <path d="M 26,15 C 37,8 49,2 56,4 C 60,6 59,16 54,24 C 51,28 47,30 46,27 C 46,24 49,21 51,17 C 53,12 53,9 50,9 C 44,9 34,15 23,18 Z" />
+              <path d="M 32,13 C 44,4 58,-2 65,1 C 69,3 67,15 62,24 C 59,28 54,30 53,27 C 53,24 57,21 59,16 C 61,10 61,6 58,6 C 52,6 40,13 30,17 Z" />
+            </g>
+            <g id="sw-pose-2" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,10 C -36,16 -50,22 -61,26 C -66,28 -72,28 -73,25 C -71,22 -66,23 -61,20 C -50,15 -39,9 -31,4 Z" />
+              <path d="M -16,13 C -26,21 -38,29 -49,34 C -54,36 -61,35 -61,32 C -59,29 -54,30 -48,26 C -39,20 -30,13 -24,7 Z" />
+              <path d="M 25,16 C 33,11 41,6 44,8 C 46,10 44,22 39,31 C 36,35 32,38 31,35 C 31,32 34,29 36,25 C 38,19 40,14 38,13 C 35,13 28,18 22,19 Z" />
+              <path d="M 31,14 C 40,7 50,2 53,5 C 55,8 53,22 47,32 C 44,37 39,39 38,36 C 38,33 42,30 44,25 C 47,18 49,12 47,10 C 44,10 36,16 29,18 Z" />
+            </g>
+            <g id="sw-pose-3" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -25,12 C -31,21 -38,31 -44,39 C -47,43 -53,44 -54,41 C -53,38 -48,37 -45,32 C -39,24 -33,15 -29,6 Z" />
+              <path d="M -16,14 C -21,23 -26,33 -31,41 C -34,45 -40,46 -41,43 C -40,40 -35,39 -32,34 C -27,26 -23,17 -21,8 Z" />
+              <path d="M 23,17 C 26,24 27,32 23,41 C 21,45 16,47 15,44 C 15,41 18,39 20,34 C 22,28 21,22 18,18 Z" />
+              <path d="M 30,15 C 34,23 36,32 32,42 C 30,46 25,48 24,45 C 24,42 27,39 29,34 C 31,27 30,20 26,17 Z" />
+            </g>
+            <g id="sw-pose-4" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -24,12 C -20,22 -14,31 -8,38 C -5,41 -9,45 -12,43 C -16,39 -22,30 -27,20 C -29,15 -29,10 -24,12 Z" />
+              <path d="M -15,14 C -10,24 -4,32 2,39 C 5,42 1,46 -2,44 C -7,40 -13,31 -18,21 C -20,16 -19,12 -15,14 Z" />
+              <path d="M 24,16 C 20,24 12,31 2,33 C -3,34 -6,30 -2,28 C 5,26 12,21 16,15 Z" />
+              <path d="M 31,15 C 26,25 17,33 6,36 C 1,37 -2,33 2,31 C 10,28 18,22 23,15 Z" />
+            </g>
+            <g id="sw-pose-5" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,12 C -32,22 -40,33 -47,42 C -50,46 -56,47 -57,44 C -56,41 -51,40 -48,35 C -41,26 -35,16 -30,6 Z" />
+              <path d="M -16,14 C -22,25 -29,36 -35,45 C -38,49 -44,50 -45,47 C -44,44 -39,43 -36,38 C -30,29 -25,19 -22,9 Z" />
+              <path d="M 24,16 C 32,14 40,14 42,18 C 44,22 36,32 28,36 C 24,38 20,37 21,34 C 22,31 27,30 31,26 C 35,22 36,19 33,18 C 29,18 24,19 20,19 Z" />
+              <path d="M 30,14 C 40,11 49,11 51,15 C 53,20 45,31 36,36 C 32,38 27,37 28,34 C 29,31 35,29 39,25 C 43,20 45,17 42,16 C 38,16 32,18 27,18 Z" />
+            </g>
+            <g id="sw-pose-6" fill="#0d0d0d">
+              <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
+              <path d="M -26,11 C -35,18 -47,26 -57,32 C -62,35 -68,35 -69,32 C -67,29 -62,29 -57,25 C -47,19 -37,12 -30,5 Z" />
+              <path d="M -16,13 C -25,22 -35,31 -45,38 C -50,41 -56,40 -57,37 C -55,34 -50,34 -44,29 C -36,22 -28,15 -23,8 Z" />
+              <path d="M 25,16 C 35,10 45,5 49,7 C 52,9 49,21 43,29 C 40,33 36,35 35,32 C 35,29 38,26 41,22 C 43,17 44,13 42,12 C 38,12 30,17 22,19 Z" />
+              <path d="M 31,14 C 42,6 54,1 58,4 C 61,7 58,20 51,29 C 48,33 43,35 42,32 C 42,29 46,26 49,21 C 52,15 53,10 51,9 C 47,9 37,15 29,18 Z" />
+            </g>
+          </defs>
+
+          <path id="sw-rein-main" d="M 122,148 C 129,158 135,172 142,177 C 205,192 285,186 362,154 C 425,126 465,112 522,102 C 580,92 622,146 682,130" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
+          <path id="sw-rein-sub" d="M 140,183 C 205,199 285,194 360,160" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
+
+          <g id="sw-sleigh-group" transform="translate(80, 200) rotate(-3) translate(-140, -195)" fill="#0d0d0d">
+            <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
+            <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
+            <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
+            <circle cx="200" cy="179" r="3.5" />
+            <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
+            <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
+            <circle cx="152" cy="138" r="11.5" />
+            <path d="M 160,134 C 166,134 167,140 161,141 Z" />
+            <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
+            <path d="M 141,139 C 141,127 154,124 162,131 C 150,118 132,120 114,128 C 128,132 136,135 141,139 Z" />
+            <circle cx="111" cy="128" r="4" />
+            <path d="M 156,158 L 183,145" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
+            <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
+            <g id="sw-lantern" transform="translate(46, 176) rotate(3)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
+              <polygon points="-6,8 6,8 8,13 -8,13" />
+              <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
+              <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
+              <polygon points="-5,24 5,24 6,27 -6,27" />
+            </g>
+          </g>
+
+          <use id="sw-deer-rear" href="#sw-pose-2" transform="translate(335, 168) rotate(-18)" />
+          <use id="sw-deer-mid" href="#sw-pose-6" transform="translate(495, 116) rotate(-10)" />
+          <use id="sw-deer-lead" href="#sw-pose-4" transform="translate(655, 132) rotate(7)" />
+        </svg>
+
+        <!-- Camada de Inspeção Visual dos Pontos de Ancoragem (Mão do Noel + Bico do Trenó + Colares das Renas) -->
+        <svg id="svg-anchor-overlay" class="frame-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="100%" height="100%" style="z-index: 10;">
+          <g id="anchor-markers-group">
+            <circle id="anchor-hand" cx="122" cy="148" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" />
+            <circle id="anchor-lip" cx="142" cy="177" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+            <circle id="anchor-trace" cx="140" cy="183" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+            <circle id="anchor-r1" cx="362" cy="154" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
+            <circle id="anchor-r2" cx="522" cy="102" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
+            <circle id="anchor-r3" cx="682" cy="130" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
+          </g>
+        </svg>
+
+      </div>
+
+      <div class="stage-hud">
+        <div class="hud-pill" id="hudFrameIndicator">QUADRO 2 / 6 — Onda Assíncrona (Trás:F2 | Meio:F6 | Frente:F4)</div>
+        <div class="hud-pill" id="hudFpsIndicator">10 FPS (100 ms/quadro)</div>
+      </div>
+
+      <div class="phase-telemetry" id="phaseTelemetry">
+        <span class="telemetry-chip" id="telRear">Rena 1 (Trás): Fase 2 (Y=168, -18°)</span>
+        <span class="telemetry-chip" id="telMid">Rena 2 (Meio): Fase 6 (Y=116, -10°)</span>
+        <span class="telemetry-chip" id="telLead">Rena 3 (Frente): Fase 4 (Y=132, +7°)</span>
+      </div>
+    </div>
+
+    <!-- Painel de Controles -->
+    <section class="controls-panel" aria-label="Controles da Animação">
+      <div class="control-block">
+        <div class="control-label">
+          <span>Reprodução &amp; Visualização</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="playPauseBtn" class="primary">Pausar</button>
+          <button type="button" id="smoothModeBtn" title="Alterna entre os 6 SVGs discretos e a interpolação contínua de 60 FPS">Modo: 6 Quadros SVG</button>
+          <button type="button" id="onionSkinBtn" title="Exibe fantasma do frame anterior">Onion Skin: Off</button>
+          <button type="button" id="anchorInspectBtn" title="Destaca os pontos exatos de conexão na mão do Noel, bico do trenó e pescoço das renas">Âncoras: Off</button>
+          <button type="button" id="themeToggleBtn">Fundo: Crepúsculo</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">
+          <label for="fpsSlider">Velocidade da Animação (FPS)</label>
+          <span id="fpsValueDisplay">10 FPS</span>
+        </div>
+        <input type="range" id="fpsSlider" min="4" max="24" step="1" value="10">
+      </div>
+
+      <div class="control-block">
+        <div class="control-label">
+          <span>Seletor Direto de Frames (1 a 6)</span>
+        </div>
+        <div class="frame-selector" id="frameSelectorGroup">
+          <button type="button" class="frame-btn" data-frame="1">F1</button>
+          <button type="button" class="frame-btn current" data-frame="2">F2</button>
+          <button type="button" class="frame-btn" data-frame="3">F3</button>
+          <button type="button" class="frame-btn" data-frame="4">F4</button>
+          <button type="button" class="frame-btn" data-frame="5">F5</button>
+          <button type="button" class="frame-btn" data-frame="6">F6</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel de Código SVG & Exportação -->
+    <section class="inspector-panel" aria-label="Código-Fonte SVG e Exportação">
+      <div class="inspector-header">
+        <span class="inspector-title" id="inspectorTitle">Código SVG — Frame 2 (Selecionado)</span>
+        <div class="btn-row">
+          <button type="button" id="copyCurrentSvgBtn" class="primary">Copiar SVG do Frame Atual</button>
+          <button type="button" id="copyAllSvgsBtn">Copiar Todos os 6 SVGs</button>
+          <button type="button" id="downloadStandaloneHtmlBtn">Baixar HTML Standalone da Animação</button>
+        </div>
+      </div>
+      <textarea id="svgCodeViewer" class="code-Viewer" readonly aria-label="Código SVG do Frame Atual"></textarea>
+    </section>
+
+    <!-- Galeria dos 6 Quadros -->
+    <section class="frames-gallery" id="framesGallery" aria-label="Cartões dos 6 Frames SVG">
+      <div class="frame-card" data-card-frame="1">
+        <div class="card-header">
+          <span class="card-title">Frame 1 — Traseira no Ápice</span>
+          <span class="badge">R1:F1 | R2:F5 | R3:F3</span>
+        </div>
+        <p class="card-desc">Rena 1 salta em extensão máxima (Y=160, -21°), Rena 2 impulsiona na subida (Y=128, -12°) e Rena 3 mergulha à frente (Y=124, +5°).</p>
+        <div class="card-actions">
+          <button type="button" data-action="preview" data-target="1">Ver no Palco</button>
+          <button type="button" data-action="copy" data-target="1">Copiar SVG</button>
+          <button type="button" data-action="download" data-target="1">Baixar .svg</button>
+        </div>
+      </div>
+
+      <div class="frame-card active-card" data-card-frame="2">
+        <div class="card-header">
+          <span class="card-title">Frame 2 — Traseira Voo Amplo &amp; Líder no Vale</span>
+          <span class="badge">R1:F2 | R2:F6 | R3:F4</span>
+        </div>
+        <p class="card-desc">Rena 1 na pose anatômica F2 original (Y=168, -18°), Rena 2 em pré-extensão alta (Y=116, -10°) e Rena 3 recolhida no vale (Y=132, +7°).</p>
+        <div class="card-actions">
+          <button type="button" data-action="preview" data-target="2">Ver no Palco</button>
+          <button type="button" data-action="copy" data-target="2">Copiar SVG</button>
+          <button type="button" data-action="download" data-target="2">Baixar .svg</button>
+        </div>
+      </div>
+
+      <div class="frame-card" data-card-frame="3">
+        <div class="card-header">
+          <span class="card-title">Frame 3 — Rena do Meio no Ápice</span>
+          <span class="badge">R1:F3 | R2:F1 | R3:F5</span>
+        </div>
+        <p class="card-desc">Rena 2 atinge o topo do salto (Y=110, -6°), Rena 1 mergulha atrás (Y=176, -13°) e Rena 3 impulsiona para subir (Y=126, 0°).</p>
+        <div class="card-actions">
+          <button type="button" data-action="preview" data-target="3">Ver no Palco</button>
+          <button type="button" data-action="copy" data-target="3">Copiar SVG</button>
+          <button type="button" data-action="download" data-target="3">Baixar .svg</button>
+        </div>
+      </div>
+
+      <div class="frame-card" data-card-frame="4">
+        <div class="card-header">
+          <span class="card-title">Frame 4 — Traseira no Vale &amp; Líder Subindo</span>
+          <span class="badge">R1:F4 | R2:F2 | R3:F6</span>
+        </div>
+        <p class="card-desc">Rena 1 recolhe as patas no ponto baixo (Y=182, -10°) afrouxando a rédea traseira, Rena 2 voa amplo (Y=118) e Rena 3 abre o salto (Y=114).</p>
+        <div class="card-actions">
+          <button type="button" data-action="preview" data-target="4">Ver no Palco</button>
+          <button type="button" data-action="copy" data-target="4">Copiar SVG</button>
+          <button type="button" data-action="download" data-target="4">Baixar .svg</button>
+        </div>
+      </div>
+
+      <div class="frame-card" data-card-frame="5">
+        <div class="card-header">
+          <span class="card-title">Frame 5 — Rena da Frente no Ápice</span>
+          <span class="badge">R1:F5 | R2:F3 | R3:F1</span>
+        </div>
+        <p class="card-desc">Rena 3 atinge o ápice absoluto na frente (Y=108, -1°), Rena 2 mergulha no centro (Y=128) e Rena 1 impulsiona atrás (Y=174).</p>
+        <div class="card-actions">
+          <button type="button" data-action="preview" data-target="5">Ver no Palco</button>
+          <button type="button" data-action="copy" data-target="5">Copiar SVG</button>
+          <button type="button" data-action="download" data-target="5">Baixar .svg</button>
+        </div>
+      </div>
+
+      <div class="frame-card" data-card-frame="6">
+        <div class="card-header">
+          <span class="card-title">Frame 6 — Meio no Vale &amp; Retomada Traseira</span>
+          <span class="badge">R1:F6 | R2:F4 | R3:F2</span>
+        </div>
+        <p class="card-desc">Rena 2 comprime as patas no vale (Y=135, -6°), Rena 1 prepara o salto (Y=164, -20°) e Rena 3 plana em voo amplo (Y=116, +2°).</p>
+        <div class="card-actions">
+          <button type="button" data-action="preview" data-target="6">Ver no Palco</button>
+          <button type="button" data-action="copy" data-target="6">Copiar SVG</button>
+          <button type="button" data-action="download" data-target="6">Baixar .svg</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite">Código SVG copiado!</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Diretriz de Integridade (CIA):
+       * Estruturas cinemáticas e configurações imutáveis congeladas com Object.freeze.
+       */
+      const CONFIG = Object.freeze({
+        MIN_FPS: 4,
+        MAX_FPS: 24,
+        DEFAULT_FPS: 10,
+        TOTAL_FRAMES: 6,
+        THEMES: Object.freeze(["twilight", "night-gold", "daylight"]),
+        THEME_LABELS: Object.freeze({
+          "twilight": "Fundo: Crepúsculo",
+          "night-gold": "Fundo: Noite Dourada",
+          "daylight": "Fundo: Claro"
+        }),
+        FRAME_TITLES: Object.freeze({
+          1: "QUADRO 1 / 6 — Onda Assíncrona (Trás:F1 | Meio:F5 | Frente:F3)",
+          2: "QUADRO 2 / 6 — Onda Assíncrona (Trás:F2 | Meio:F6 | Frente:F4)",
+          3: "QUADRO 3 / 6 — Onda Assíncrona (Trás:F3 | Meio:F1 | Frente:F5)",
+          4: "QUADRO 4 / 6 — Onda Assíncrona (Trás:F4 | Meio:F2 | Frente:F6)",
+          5: "QUADRO 5 / 6 — Onda Assíncrona (Trás:F5 | Meio:F3 | Frente:F1)",
+          6: "QUADRO 6 / 6 — Onda Assíncrona (Trás:F6 | Meio:F4 | Frente:F2)"
+        }),
+        TELEMETRY: Object.freeze({
+          1: Object.freeze({ rear: "Rena 1 (Trás): Fase 1 (Y=160, -21°)", mid: "Rena 2 (Meio): Fase 5 (Y=128, -12°)", lead: "Rena 3 (Frente): Fase 3 (Y=124, +5°)" }),
+          2: Object.freeze({ rear: "Rena 1 (Trás): Fase 2 (Y=168, -18°)", mid: "Rena 2 (Meio): Fase 6 (Y=116, -10°)", lead: "Rena 3 (Frente): Fase 4 (Y=132, +7°)" }),
+          3: Object.freeze({ rear: "Rena 1 (Trás): Fase 3 (Y=176, -13°)", mid: "Rena 2 (Meio): Fase 1 (Y=110, -6°)",  lead: "Rena 3 (Frente): Fase 5 (Y=126, 0°)" }),
+          4: Object.freeze({ rear: "Rena 1 (Trás): Fase 4 (Y=182, -10°)", mid: "Rena 2 (Meio): Fase 2 (Y=118, -4°)",  lead: "Rena 3 (Frente): Fase 6 (Y=114, -3°)" }),
+          5: Object.freeze({ rear: "Rena 1 (Trás): Fase 5 (Y=174, -16°)", mid: "Rena 2 (Meio): Fase 3 (Y=128, -2°)",  lead: "Rena 3 (Frente): Fase 1 (Y=108, -1°)" }),
+          6: Object.freeze({ rear: "Rena 1 (Trás): Fase 6 (Y=164, -20°)", mid: "Rena 2 (Meio): Fase 4 (Y=135, -6°)",  lead: "Rena 3 (Frente): Fase 2 (Y=116, +2°)" })
+        }),
+        // Coordenadas exatas dos pontos de ancoragem por frame para inspeção visual
+        FRAME_ANCHORS: Object.freeze({
+          1: Object.freeze({ hand: [121, 144], lip: [141, 175], trace: [138, 181], r1: [361, 145], r2: [522, 113], r3: [682, 122] }),
+          2: Object.freeze({ hand: [122, 148], lip: [142, 177], trace: [140, 183], r1: [362, 154], r2: [522, 102], r3: [682, 130] }),
+          3: Object.freeze({ hand: [122, 154], lip: [141, 182], trace: [139, 188], r1: [362, 164], r2: [522, 98],  r3: [682, 121] }),
+          4: Object.freeze({ hand: [122, 161], lip: [141, 186], trace: [139, 192], r1: [362, 171], r2: [522, 108], r3: [682, 107] }),
+          5: Object.freeze({ hand: [123, 152], lip: [141, 181], trace: [139, 187], r1: [362, 161], r2: [522, 121], r3: [682, 102] }),
+          6: Object.freeze({ hand: [121, 146], lip: [142, 176], trace: [140, 182], r1: [361, 150], r2: [522, 126], r3: [682, 111] })
+        }),
+        // Keyframes exatos para interpolação contínua no modo 60 FPS
+        KEYFRAMES: Object.freeze([
+          Object.freeze({ sY: 199, sR: -4, lR: 5,  r1Y: 160, r1R: -21, r1P: 1, r2Y: 128, r2R: -12, r2P: 5, r3Y: 124, r3R: 5,  r3P: 3 }),
+          Object.freeze({ sY: 200, sR: -3, lR: 3,  r1Y: 168, r1R: -18, r1P: 2, r2Y: 116, r2R: -10, r2P: 6, r3Y: 132, r3R: 7,  r3P: 4 }),
+          Object.freeze({ sY: 203, sR: -1, lR: -2, r1Y: 176, r1R: -13, r1P: 3, r2Y: 110, r2R: -6,  r2P: 1, r3Y: 126, r3R: 0,  r3P: 5 }),
+          Object.freeze({ sY: 205, sR: 1,  lR: -6, r1Y: 182, r1R: -10, r1P: 4, r2Y: 118, r2R: -4,  r2P: 2, r3Y: 114, r3R: -3, r3P: 6 }),
+          Object.freeze({ sY: 202, sR: -1, lR: 0,  r1Y: 174, r1R: -16, r1P: 5, r2Y: 128, r2R: -2,  r2P: 3, r3Y: 108, r3R: -1, r3P: 1 }),
+          Object.freeze({ sY: 199, sR: -3, lR: 4,  r1Y: 164, r1R: -20, r1P: 6, r2Y: 135, r2R: -6,  r2P: 4, r3Y: 116, r3R: 2,  r3P: 2 })
+        ])
+      });
+
+      function clampValidatedInt(value, min, max, fallback) {
+        const parsed = Number.parseInt(value, 10);
+        if (!Number.isFinite(parsed) || Number.isNaN(parsed)) {
+          return fallback;
+        }
+        return Math.min(max, Math.max(min, parsed));
+      }
+
+      const state = {
+        currentFrame: 2,
+        fps: CONFIG.DEFAULT_FPS,
+        isPlaying: true,
+        smoothWaveMode: false,
+        showAnchors: false,
+        isPageVisible: !document.hidden,
+        isStageIntersecting: true,
+        onionSkin: false,
+        themeIndex: 0,
+        lastTimestamp: 0,
+        accumulatedTime: 0,
+        continuousPhase: 1 / 6,
+        rafId: null
+      };
+
+      const svgElements = Object.freeze([
+        document.getElementById("svg-frame-1"),
+        document.getElementById("svg-frame-2"),
+        document.getElementById("svg-frame-3"),
+        document.getElementById("svg-frame-4"),
+        document.getElementById("svg-frame-5"),
+        document.getElementById("svg-frame-6")
+      ]);
+
+      const smoothWaveSvg = document.getElementById("svg-smooth-wave");
+      const anchorOverlaySvg = document.getElementById("svg-anchor-overlay");
+      const anchorHandEl = document.getElementById("anchor-hand");
+      const anchorLipEl = document.getElementById("anchor-lip");
+      const anchorTraceEl = document.getElementById("anchor-trace");
+      const anchorR1El = document.getElementById("anchor-r1");
+      const anchorR2El = document.getElementById("anchor-r2");
+      const anchorR3El = document.getElementById("anchor-r3");
+
+      const swReinMain = document.getElementById("sw-rein-main");
+      const swReinSub = document.getElementById("sw-rein-sub");
+      const swSleighGroup = document.getElementById("sw-sleigh-group");
+      const swLantern = document.getElementById("sw-lantern");
+      const swDeerRear = document.getElementById("sw-deer-rear");
+      const swDeerMid = document.getElementById("sw-deer-mid");
+      const swDeerLead = document.getElementById("sw-deer-lead");
+
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const smoothModeBtn = document.getElementById("smoothModeBtn");
+      const onionSkinBtn = document.getElementById("onionSkinBtn");
+      const anchorInspectBtn = document.getElementById("anchorInspectBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const fpsSlider = document.getElementById("fpsSlider");
+      const fpsValueDisplay = document.getElementById("fpsValueDisplay");
+      const hudFrameIndicator = document.getElementById("hudFrameIndicator");
+      const hudFpsIndicator = document.getElementById("hudFpsIndicator");
+      const engineStatusBadge = document.getElementById("engineStatusBadge");
+      const stageWrapper = document.getElementById("stageWrapper");
+      const telRear = document.getElementById("telRear");
+      const telMid = document.getElementById("telMid");
+      const telLead = document.getElementById("telLead");
+      const inspectorTitle = document.getElementById("inspectorTitle");
+      const svgCodeViewer = document.getElementById("svgCodeViewer");
+      const copyCurrentSvgBtn = document.getElementById("copyCurrentSvgBtn");
+      const copyAllSvgsBtn = document.getElementById("copyAllSvgsBtn");
+      const downloadStandaloneHtmlBtn = document.getElementById("downloadStandaloneHtmlBtn");
+      const toastMsg = document.getElementById("toastMsg");
+      const frameButtons = Array.from(document.querySelectorAll(".frame-btn"));
+      const frameCards = Array.from(document.querySelectorAll(".frame-card"));
+      let toastTimeoutId = null;
+
+      /**
+       * Transforma um ponto local (lx, ly) do grupo do trenó pela matriz
+       * translate(80, sY) rotate(sR) translate(-140, -195)
+       */
+      function transformSleighPoint(lx, ly, sY, sR) {
+        const dx = lx - 140;
+        const dy = ly - 195;
+        const rad = (sR * Math.PI) / 180;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad);
+        return {
+          x: 80 + dx * cosA - dy * sinA,
+          y: sY + dx * sinA + dy * cosA
+        };
+      }
+
+      function updateAnchorOverlayPoints(pts) {
+        if (!pts) return;
+        anchorHandEl.setAttribute("cx", pts.hand[0].toFixed(1));
+        anchorHandEl.setAttribute("cy", pts.hand[1].toFixed(1));
+        anchorLipEl.setAttribute("cx", pts.lip[0].toFixed(1));
+        anchorLipEl.setAttribute("cy", pts.lip[1].toFixed(1));
+        anchorTraceEl.setAttribute("cx", pts.trace[0].toFixed(1));
+        anchorTraceEl.setAttribute("cy", pts.trace[1].toFixed(1));
+        anchorR1El.setAttribute("cx", pts.r1[0].toFixed(1));
+        anchorR1El.setAttribute("cy", pts.r1[1].toFixed(1));
+        anchorR2El.setAttribute("cx", pts.r2[0].toFixed(1));
+        anchorR2El.setAttribute("cy", pts.r2[1].toFixed(1));
+        anchorR3El.setAttribute("cx", pts.r3[0].toFixed(1));
+        anchorR3El.setAttribute("cy", pts.r3[1].toFixed(1));
+      }
+
+      function serializeCleanSvg(frameNumber) {
+        const validFrame = clampValidatedInt(frameNumber, 1, CONFIG.TOTAL_FRAMES, 2);
+        const sourceSvg = svgElements[validFrame - 1];
+        if (!sourceSvg) return "";
+
+        const clone = sourceSvg.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.removeAttribute("class");
+        const serializer = new XMLSerializer();
+        return serializer.serializeToString(clone);
+      }
+
+      function updateInspectorAndTelemetry(frameNumber) {
+        const info = CONFIG.TELEMETRY[frameNumber];
+        if (info) {
+          telRear.textContent = info.rear;
+          telMid.textContent = info.mid;
+          telLead.textContent = info.lead;
+        }
+        inspectorTitle.textContent = "Código SVG — Frame " + frameNumber + " (Conexão Trenó-Rédeas Corrigida)";
+        svgCodeViewer.value = serializeCleanSvg(frameNumber);
+      }
+
+      function renderActiveFrame(frameNumber) {
+        const validFrame = clampValidatedInt(frameNumber, 1, CONFIG.TOTAL_FRAMES, 1);
+        state.currentFrame = validFrame;
+        anchorOverlaySvg.classList.toggle("is-active", state.showAnchors);
+
+        if (state.smoothWaveMode) {
+          for (let i = 0; i < CONFIG.TOTAL_FRAMES; i++) {
+            svgElements[i].classList.remove("is-active", "is-onion");
+          }
+          smoothWaveSvg.classList.add("is-active");
+          return;
+        }
+
+        smoothWaveSvg.classList.remove("is-active");
+        const prevFrame = validFrame === 1 ? CONFIG.TOTAL_FRAMES : validFrame - 1;
+
+        for (let i = 0; i < CONFIG.TOTAL_FRAMES; i++) {
+          const frameIdx = i + 1;
+          const svgEl = svgElements[i];
+          if (!svgEl) continue;
+
+          if (frameIdx === validFrame) {
+            svgEl.classList.add("is-active");
+            svgEl.classList.remove("is-onion");
+          } else if (state.onionSkin && frameIdx === prevFrame) {
+            svgEl.classList.remove("is-active");
+            svgEl.classList.add("is-onion");
+          } else {
+            svgEl.classList.remove("is-active", "is-onion");
+          }
+        }
+
+        for (const btn of frameButtons) {
+          const btnFrame = clampValidatedInt(btn.getAttribute("data-frame"), 1, CONFIG.TOTAL_FRAMES, 0);
+          btn.classList.toggle("current", btnFrame === validFrame);
+        }
+
+        for (const card of frameCards) {
+          const cardFrame = clampValidatedInt(card.getAttribute("data-card-frame"), 1, CONFIG.TOTAL_FRAMES, 0);
+          card.classList.toggle("active-card", cardFrame === validFrame);
+        }
+
+        if (state.showAnchors && CONFIG.FRAME_ANCHORS[validFrame]) {
+          updateAnchorOverlayPoints(CONFIG.FRAME_ANCHORS[validFrame]);
+        }
+
+        hudFrameIndicator.textContent = CONFIG.FRAME_TITLES[validFrame];
+        updateInspectorAndTelemetry(validFrame);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function renderContinuousWave(cycleProgress) {
+        const scaled = ((cycleProgress % 1) + 1) % 1 * CONFIG.TOTAL_FRAMES;
+        const idx0 = Math.floor(scaled) % CONFIG.TOTAL_FRAMES;
+        const idx1 = (idx0 + 1) % CONFIG.TOTAL_FRAMES;
+        const frac = scaled - Math.floor(scaled);
+        // Suavização cosseno entre os keyframes
+        const t = (1 - Math.cos(frac * Math.PI)) * 0.5;
+
+        const k0 = CONFIG.KEYFRAMES[idx0];
+        const k1 = CONFIG.KEYFRAMES[idx1];
+
+        const sY = lerp(k0.sY, k1.sY, t);
+        const sR = lerp(k0.sR, k1.sR, t);
+        const lR = lerp(k0.lR, k1.lR, t);
+
+        const r1Y = lerp(k0.r1Y, k1.r1Y, t);
+        const r1R = lerp(k0.r1R, k1.r1R, t);
+        const r2Y = lerp(k0.r2Y, k1.r2Y, t);
+        const r2R = lerp(k0.r2R, k1.r2R, t);
+        const r3Y = lerp(k0.r3Y, k1.r3Y, t);
+        const r3R = lerp(k0.r3R, k1.r3R, t);
+
+        swSleighGroup.setAttribute(
+          "transform",
+          "translate(80, " + sY.toFixed(1) + ") rotate(" + sR.toFixed(1) + ") translate(-140, -195)"
+        );
+        swLantern.setAttribute("transform", "translate(46, 176) rotate(" + lR.toFixed(1) + ")");
+
+        swDeerRear.setAttribute("transform", "translate(335, " + r1Y.toFixed(1) + ") rotate(" + r1R.toFixed(1) + ")");
+        swDeerMid.setAttribute("transform", "translate(495, " + r2Y.toFixed(1) + ") rotate(" + r2R.toFixed(1) + ")");
+        swDeerLead.setAttribute("transform", "translate(655, " + r3Y.toFixed(1) + ") rotate(" + r3R.toFixed(1) + ")");
+
+        swDeerRear.setAttribute("href", "#sw-pose-" + k0.r1P);
+        swDeerMid.setAttribute("href", "#sw-pose-" + k0.r2P);
+        swDeerLead.setAttribute("href", "#sw-pose-" + k0.r3P);
+
+        // Cálculo exato das âncoras globais transformadas pela matriz do trenó (zero gap)
+        const handPt = transformSleighPoint(181, 145.5, sY, sR);
+        const lipPt = transformSleighPoint(200, 178, sY, sR);
+        const tracePt = transformSleighPoint(198, 184, sY, sR);
+
+        const n1X = 362;
+        const n1Y = r1Y - 14;
+        const n2X = 522;
+        const n2Y = r2Y - 14;
+        const n3X = 682;
+        const n3Y = r3Y - 3;
+
+        const c1Y = Math.max(lipPt.y, n1Y) + 14 + (r1Y - 165) * 0.45;
+        const c2Y = (n1Y + n2Y) * 0.5 + 8 + (r2Y - 120) * 0.45;
+        const c3Y = (n2Y + n3Y) * 0.5 + 8 + (r3Y - 120) * 0.45;
+
+        const mainD =
+          "M " + handPt.x.toFixed(1) + "," + handPt.y.toFixed(1) +
+          " C " + (handPt.x + 7).toFixed(1) + "," + (handPt.y + 10).toFixed(1) +
+          " " + (lipPt.x - 7).toFixed(1) + "," + (lipPt.y - 5).toFixed(1) +
+          " " + lipPt.x.toFixed(1) + "," + lipPt.y.toFixed(1) +
+          " C 205," + c1Y.toFixed(1) + " 285," + (c1Y - 5).toFixed(1) + " " + n1X + "," + n1Y.toFixed(1) +
+          " C 425," + (n1Y - 26).toFixed(1) + " 465," + (c2Y + 4).toFixed(1) + " " + n2X + "," + n2Y.toFixed(1) +
+          " C 580," + (n2Y - 14).toFixed(1) + " 622," + (c3Y + 6).toFixed(1) + " " + n3X + "," + n3Y.toFixed(1);
+
+        const subD =
+          "M " + tracePt.x.toFixed(1) + "," + tracePt.y.toFixed(1) +
+          " C 205," + (c1Y + 7).toFixed(1) + " 285," + (c1Y + 2).toFixed(1) + " " + (n1X - 2) + "," + (n1Y + 6).toFixed(1);
+
+        swReinMain.setAttribute("d", mainD);
+        swReinSub.setAttribute("d", subD);
+
+        if (state.showAnchors) {
+          updateAnchorOverlayPoints({
+            hand: [handPt.x, handPt.y],
+            lip: [lipPt.x, lipPt.y],
+            trace: [tracePt.x, tracePt.y],
+            r1: [n1X, n1Y],
+            r2: [n2X, n2Y],
+            r3: [n3X, n3Y]
+          });
+        }
+
+        const activeFrame = idx0 + 1;
+        if (activeFrame !== state.currentFrame) {
+          state.currentFrame = activeFrame;
+          for (const btn of frameButtons) {
+            const btnFrame = clampValidatedInt(btn.getAttribute("data-frame"), 1, CONFIG.TOTAL_FRAMES, 0);
+            btn.classList.toggle("current", btnFrame === activeFrame);
+          }
+          for (const card of frameCards) {
+            const cardFrame = clampValidatedInt(card.getAttribute("data-card-frame"), 1, CONFIG.TOTAL_FRAMES, 0);
+            card.classList.toggle("active-card", cardFrame === activeFrame);
+          }
+          updateInspectorAndTelemetry(activeFrame);
+        }
+      }
+
+      function updateFpsIndicators(newFps) {
+        const validFps = clampValidatedInt(newFps, CONFIG.MIN_FPS, CONFIG.MAX_FPS, CONFIG.DEFAULT_FPS);
+        state.fps = validFps;
+        fpsSlider.value = String(validFps);
+        fpsValueDisplay.textContent = validFps + " FPS";
+        const frameDurationMs = Math.round(1000 / validFps);
+        hudFpsIndicator.textContent = state.smoothWaveMode
+          ? "60 FPS Onda Interpolada (Ciclo equiv. " + validFps + " FPS)"
+          : validFps + " FPS (" + frameDurationMs + " ms/quadro)";
+      }
+
+      function shouldLoopRun() {
+        return state.isPlaying && state.isPageVisible && state.isStageIntersecting;
+      }
+
+      function updateEngineBadge() {
+        if (!state.isPlaying) {
+          engineStatusBadge.textContent = "Motor: Pausado";
+        } else if (!state.isPageVisible || !state.isStageIntersecting) {
+          engineStatusBadge.textContent = "Motor: Suspenso (Economia de CPU)";
+        } else {
+          engineStatusBadge.textContent = state.smoothWaveMode ? "Motor: 60 FPS Wave (rAF)" : "Motor: Ativo (rAF)";
+        }
+      }
+
+      function animationTick(timestamp) {
+        if (!shouldLoopRun()) {
+          state.rafId = null;
+          updateEngineBadge();
+          return;
+        }
+
+        if (!state.lastTimestamp) {
+          state.lastTimestamp = timestamp;
+        }
+
+        const deltaMs = timestamp - state.lastTimestamp;
+        state.lastTimestamp = timestamp;
+        const safeDeltaMs = Math.min(deltaMs, 250);
+
+        if (state.smoothWaveMode) {
+          const cycleDurationMs = (1000 / state.fps) * CONFIG.TOTAL_FRAMES;
+          state.continuousPhase = (state.continuousPhase + safeDeltaMs / cycleDurationMs) % 1;
+          renderContinuousWave(state.continuousPhase);
+        } else {
+          state.accumulatedTime += safeDeltaMs;
+          const intervalMs = 1000 / state.fps;
+          if (state.accumulatedTime >= intervalMs) {
+            state.accumulatedTime %= intervalMs;
+            const nextFrame = (state.currentFrame % CONFIG.TOTAL_FRAMES) + 1;
+            renderActiveFrame(nextFrame);
+          }
+        }
+
+        state.rafId = window.requestAnimationFrame(animationTick);
+      }
+
+      function syncAnimationLifecycle() {
+        updateEngineBadge();
+        if (shouldLoopRun()) {
+          if (state.rafId === null) {
+            state.lastTimestamp = 0;
+            state.accumulatedTime = 0;
+            state.rafId = window.requestAnimationFrame(animationTick);
+          }
+        } else if (state.rafId !== null) {
+          window.cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function setPlayingState(playing) {
+        state.isPlaying = Boolean(playing);
+        playPauseBtn.textContent = state.isPlaying ? "Pausar" : "Reproduzir";
+        syncAnimationLifecycle();
+      }
+
+      function showToast(message) {
+        toastMsg.textContent = String(message);
+        toastMsg.classList.add("visible");
+        if (toastTimeoutId) {
+          window.clearTimeout(toastTimeoutId);
+        }
+        toastTimeoutId = window.setTimeout(function () {
+          toastMsg.classList.remove("visible");
+        }, 2400);
+      }
+
+      function copyTextSafely(text) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        let success = false;
+        try {
+          success = document.execCommand("copy");
+        } catch (err) {
+          success = false;
+        }
+        document.body.removeChild(textarea);
+        return success;
+      }
+
+      function downloadBlobFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 500);
+      }
+
+      playPauseBtn.addEventListener("click", function () {
+        setPlayingState(!state.isPlaying);
+      });
+
+      smoothModeBtn.addEventListener("click", function () {
+        state.smoothWaveMode = !state.smoothWaveMode;
+        smoothModeBtn.textContent = state.smoothWaveMode ? "Modo: Onda 60 FPS" : "Modo: 6 Quadros SVG";
+        smoothModeBtn.classList.toggle("active-toggle", state.smoothWaveMode);
+        hudFrameIndicator.textContent = state.smoothWaveMode
+          ? "MODO ONDA CONTÍNUA 60 FPS (Interpolação + Catenária Elástica)"
+          : CONFIG.FRAME_TITLES[state.currentFrame];
+        updateFpsIndicators(state.fps);
+        renderActiveFrame(state.currentFrame);
+        updateEngineBadge();
+      });
+
+      onionSkinBtn.addEventListener("click", function () {
+        if (state.smoothWaveMode) {
+          state.smoothWaveMode = false;
+          smoothModeBtn.textContent = "Modo: 6 Quadros SVG";
+          smoothModeBtn.classList.remove("active-toggle");
+        }
+        state.onionSkin = !state.onionSkin;
+        onionSkinBtn.textContent = state.onionSkin ? "Onion Skin: On" : "Onion Skin: Off";
+        onionSkinBtn.classList.toggle("active-toggle", state.onionSkin);
+        renderActiveFrame(state.currentFrame);
+      });
+
+      anchorInspectBtn.addEventListener("click", function () {
+        state.showAnchors = !state.showAnchors;
+        anchorInspectBtn.textContent = state.showAnchors ? "Âncoras: On" : "Âncoras: Off";
+        anchorInspectBtn.classList.toggle("active-toggle", state.showAnchors);
+        anchorOverlaySvg.classList.toggle("is-active", state.showAnchors);
+        if (state.showAnchors && !state.smoothWaveMode && CONFIG.FRAME_ANCHORS[state.currentFrame]) {
+          updateAnchorOverlayPoints(CONFIG.FRAME_ANCHORS[state.currentFrame]);
+        }
+      });
+
+      themeToggleBtn.addEventListener("click", function () {
+        state.themeIndex = (state.themeIndex + 1) % CONFIG.THEMES.length;
+        const nextTheme = CONFIG.THEMES[state.themeIndex];
+        document.body.setAttribute("data-theme", nextTheme);
+        themeToggleBtn.textContent = CONFIG.THEME_LABELS[nextTheme];
+      });
+
+      copyCurrentSvgBtn.addEventListener("click", function () {
+        const code = serializeCleanSvg(state.currentFrame);
+        if (copyTextSafely(code)) {
+          showToast("SVG do Frame " + state.currentFrame + " copiado!");
+        }
+      });
+
+      copyAllSvgsBtn.addEventListener("click", function () {
+        const blocks = [];
+        for (let i = 1; i <= CONFIG.TOTAL_FRAMES; i++) {
+          blocks.push("<!-- ==================== FRAME " + i + " ==================== -->\n" + serializeCleanSvg(i));
+        }
+        if (copyTextSafely(blocks.join("\n\n"))) {
+          showToast("Todos os 6 SVGs anatômicos copiados!");
+        }
+      });
+
+      downloadStandaloneHtmlBtn.addEventListener("click", function () {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        downloadBlobFile(fullHtml, "animacao-treno-renas-6-frames.html", "text/html;charset=utf-8");
+        showToast("Arquivo HTML Standalone baixado!");
+      });
+
+      fpsSlider.addEventListener("input", function (event) {
+        updateFpsIndicators(event.target.value);
+      });
+
+      document.getElementById("frameSelectorGroup").addEventListener("click", function (event) {
+        const btn = event.target.closest(".frame-btn");
+        if (!btn) return;
+        const targetFrame = clampValidatedInt(btn.getAttribute("data-frame"), 1, CONFIG.TOTAL_FRAMES, 2);
+        if (state.smoothWaveMode) {
+          state.smoothWaveMode = false;
+          smoothModeBtn.textContent = "Modo: 6 Quadros SVG";
+          smoothModeBtn.classList.remove("active-toggle");
+          updateFpsIndicators(state.fps);
+        }
+        setPlayingState(false);
+        renderActiveFrame(targetFrame);
+      });
+
+      document.getElementById("framesGallery").addEventListener("click", function (event) {
+        const btn = event.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const targetFrame = clampValidatedInt(btn.getAttribute("data-target"), 1, CONFIG.TOTAL_FRAMES, 2);
+
+        if (action === "preview") {
+          if (state.smoothWaveMode) {
+            state.smoothWaveMode = false;
+            smoothModeBtn.textContent = "Modo: 6 Quadros SVG";
+            smoothModeBtn.classList.remove("active-toggle");
+            updateFpsIndicators(state.fps);
+          }
+          setPlayingState(false);
+          renderActiveFrame(targetFrame);
+        } else if (action === "copy") {
+          const code = serializeCleanSvg(targetFrame);
+          if (copyTextSafely(code)) {
+            showToast("SVG do Frame " + targetFrame + " copiado!");
+          }
+        } else if (action === "download") {
+          const svgContent = serializeCleanSvg(targetFrame);
+          downloadBlobFile(svgContent, "treno-renas-anatomicas-frame-" + targetFrame + ".svg", "image/svg+xml;charset=utf-8");
+          showToast("Download do Frame " + targetFrame + " iniciado!");
+        }
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        state.isPageVisible = !document.hidden;
+        syncAnimationLifecycle();
+      });
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          for (const entry of entries) {
+            if (entry.target === stageWrapper) {
+              state.isStageIntersecting = entry.isIntersecting;
+              syncAnimationLifecycle();
+            }
+          }
+        }, { threshold: 0.05 });
+        observer.observe(stageWrapper);
+      }
+
+      window.onload = function () {
+        updateFpsIndicators(CONFIG.DEFAULT_FPS);
+        renderActiveFrame(2);
+        syncAnimationLifecycle();
+      };
+    })();
+  </script>
+</body>
+</html>
+```
+
+### Resumo das Atualizações:
+1. **Nova Anatomia Integral nos 6 Frames**: Todas as 6 fases de galope (`Fase 1: Ápice`, `Fase 2: Voo Amplo Original`, `Fase 3: Mergulho`, `Fase 4: Suspensão Recolhida`, `Fase 5: Impulso Traseiro` e `Fase 6: Pré-Extensão`) usam a galhada ramificada de 8 pontas, o tronco musculoso e as 4 patas em curvas Bézier fechadas (`<path d="... Z" />`).
+2. **Defasagem de 120° e Catenária das Rédeas**: Nos Frames 1 a 6, as 3 renas executam o ciclo de 6 fases defasadas em 2 estágios cada, subindo e descendo individualmente, com as rédeas acompanhando a posição exata do pescoço de cada rena.
+3. **Inspetor e Exportador Integrado**: Adicionado o visualizador de código SVG em tempo real com botões para copiar o frame atual, copiar todos os 6 SVGs ou baixar o arquivo HTML standalone completo.
