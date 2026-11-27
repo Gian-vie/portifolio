@@ -145,6 +145,39 @@ if (overallProgress >= 0.99 && !isSiteComplete) {
 
 ---
 
-## 6. Como Invocar esta Skill em Outro Chat
+## 6. Arquitetura Modular de Referência & Camadas Estéticas
+
+Para manter projetos baseados no `swarm-scroll-engine` organizados, escaláveis e compatíveis com abertura direta (`file://`) ou servidor HTTP sem bundler, separe responsabilidades em módulos dedicados sob `src/` (documentação detalhada em [arquitetura_portfolio.md](./arquitetura_portfolio.md)):
+
+```text
+src/
+├── index.html                        # HTML semântico estático + overlays + ordem de scripts (defer)
+├── assets/icons/favicon.svg          # Identidade vetorial isolada
+├── styles/
+│   ├── base.css                      # Grid de fundo, scrollbar e animações base
+│   ├── hud.css                       # Componentes táticos (.hud-box, cantoneiras, .scanline)
+│   ├── hero-constellations.css       # Spotlight radial (mask-image) e Easter Egg night-gold
+│   └── swarm-engine.css              # Camadas fixas z-index, clip-path, typewriter, marquee e toolbar
+└── js/
+    ├── config/                       # tailwind.config.js (síncrono) e swarm.config.js (Object.freeze)
+    ├── core/                         # math.js (lerp/clamp/smoothstep) e dom.js (createElementNS, TreeWalker)
+    ├── graphics/                     # Construtores SVG seguros (constellations.js, santa-sleigh-svg.js)
+    ├── effects/                      # hero-spotlight.js, standby-comets.js, santa-sleigh.js
+    ├── swarm/                        # marquee.js, agents.js, tasks.js, auto-build.js, engine.js
+    └── main.js                       # Bootstrap único (scrollRestoration manual + inicialização)
+```
+
+### Regras de Separação e Estética Aplicadas
+1. **Namespace Único e Isolamento**: Encapsule cada módulo em IIFE `'use strict'` anexada a um namespace raiz (`window.Portfolio`), congelando configurações e APIs com `Object.freeze()`.
+2. **Hierarquia de `z-index` para Órbita 3D**: Mantenha `#agent-layer` com `position: static` para permitir que cursores alternem entre `9990` (`depth < 0`, atrás do logo standby `9995`) e `9999` (`depth >= 0`, à frente do logo), com cometas em `9993`, marquees em `9994` e toolbar em `10000`.
+3. **Colapso Sem Salto do Hero Lock**: Ao concluir todas as tarefas do Hero e ultrapassar `HERO_LOCK_BUFFER`, remova temporariamente `scroll-smooth`, colapse o wrapper para `height: auto`, compense `window.scrollTo` pelo `deltaH` e force reflow no mesmo frame.
+4. **Camadas Estéticas Desacopladas**:
+   * **Standby Comets (`Canvas 2D`)**: Estrelas cadentes com `dpr <= 2` e envelope `sin(progress * π)` ativas apenas enquanto `orbitBlend > 0.01`.
+   * **Spotlight Astronômico (`CSS mask-image` + `SVG DOM`)**: Mapa celeste montado via `createElementNS` (preservando fontes carregadas no documento) e revelado por gradiente radial suavizado via `lerp` em `--spot-x`/`--spot-y`.
+   * **Easter Egg Mascarado (`6-Frame SVG 10 FPS`)**: Animação vetorial baseada em `<defs>` + `<use>` com trajetória senoidal e rotação `pitch` pela derivada `atan2(dy, dx)`, aninhada dentro da camada `#hero-bg-reveal` para só aparecer sob o feixe do spotlight.
+
+---
+
+## 7. Como Invocar esta Skill em Outro Chat
 Para usar em outro chat, basta colar este documento e digitar ao final:
 > *"Aplique a Skill `swarm-scroll-engine` na página/tema [DESCREVA SEU SITE OU COLE SEU CÓDIGO AQUI]. Mantenha a primeira dobra com retenção sticky, órbita inicial dos cursores, construção por retângulo P1->P2, efeito de escrita I-Beam nos textos e desaparecimento definitivo dos cursores após 100% da montagem."*
