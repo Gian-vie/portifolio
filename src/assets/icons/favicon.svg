@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227 135" width="100%" height="100%">
+    <defs>
+        <filter id="hud-drop-shadow" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.95" />
+        </filter>
+    </defs>
+    <g filter="url(#hud-drop-shadow)">
+        <!-- Letra N -->
+        <path d="M 11,12 H 31 L 56,80 V 12 H 74 V 110 H 54 L 29,42 V 110 H 11 Z" fill="#ffffff" />
+        <!-- Underscore (_) posicionado exatamente abaixo da linha de base das letras (y=114 a 128) -->
+        <rect x="81" y="114" width="62" height="14" fill="#ef4444" />
+        <!-- Letra V -->
+        <path d="M 149,12 H 168 L 184,86 L 200,12 H 219 L 194,110 H 174 Z" fill="#ffffff" />
+    </g>
+</svg>

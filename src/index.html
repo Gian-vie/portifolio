@@ -10,348 +10,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gian V. | Software Developer & Security</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 227 135' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cfilter id='hud-drop-shadow' x='-25%25' y='-25%25' width='150%25' height='150%25'%3E%3CfeDropShadow dx='0' dy='10' stdDeviation='12' flood-color='%23000000' flood-opacity='0.95' /%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23hud-drop-shadow)'%3E%3C!-- Letra N --%3E%3Cpath d='M 11,12 H 31 L 56,80 V 12 H 74 V 110 H 54 L 29,42 V 110 H 11 Z' fill='%23ffffff' /%3E%3C!-- Underscore (_) posicionado exatamente abaixo da linha de base das letras (y=114 a 128) --%3E%3Crect x='81' y='114' width='62' height='14' fill='%23ef4444' /%3E%3C!-- Letra V --%3E%3Cpath d='M 149,12 H 168 L 184,86 L 200,12 H 219 L 194,110 H 174 Z' fill='%23ffffff' /%3E%3C/g%3E%3C/svg%3E">
+    <title>Gian V. | Software Developer &amp; Security</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+
+    <!-- Tailwind CSS CDN & Runtime Theme Config -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/config/tailwind.config.js"></script>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#ef4444',
-                        cyan: '#06b6d4',
-                        bgDark: '#0a0a0a',
-                        panel: '#121212',
-                        hudBorder: 'rgba(255, 255, 255, 0.08)'
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #0a0a0a;
-            color: #d1d5db;
-            /* Subtle Grid Background */
-            background-image: 
-                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-            background-size: 60px 60px;
-            background-position: center center;
-            overflow-x: hidden;
-        }
 
-        /* HUD Corner Accents */
-        .hud-box {
-            position: relative;
-        }
-        .hud-box::before, .hud-box::after {
-            content: '';
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            border-color: #ef4444;
-            border-style: solid;
-            pointer-events: none;
-            z-index: 20;
-        }
-        .hud-box.cyan-accent::before, .hud-box.cyan-accent::after {
-            border-color: #06b6d4;
-        }
-        .hud-box::before {
-            top: -1px; left: -1px;
-            border-width: 2px 0 0 2px;
-        }
-        .hud-box::after {
-            bottom: -1px; right: -1px;
-            border-width: 0 2px 2px 0;
-        }
-
-        .hud-corner-br {
-            position: absolute;
-            bottom: -1px; left: -1px;
-            width: 10px; height: 10px;
-            border-color: inherit;
-            border-style: solid;
-            border-width: 0 0 2px 2px;
-            pointer-events: none;
-        }
-        
-        .hud-corner-tr {
-            position: absolute;
-            top: -1px; right: -1px;
-            width: 10px; height: 10px;
-            border-color: inherit;
-            border-style: solid;
-            border-width: 2px 2px 0 0;
-            pointer-events: none;
-        }
-
-        /* Scanline effect over cards */
-        .scanline {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
-            background-size: 100% 4px;
-            pointer-events: none;
-            opacity: 0.3;
-            border-radius: inherit;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0a0a0a; 
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #333; 
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #ef4444; 
-        }
-
-        /* ==========================================
-           SWARM SCROLL ENGINE STYLES (NON-DESTRUCTIVE)
-           ========================================== */
-        #standby-comets-layer {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 9993;
-            will-change: opacity;
-        }
-        #marquee-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 9994;
-            transition: opacity 1.5s ease;
-        }
-        /* Keep #agent-layer static so fixed .swarm-cursor children interleave z-index directly with #standby-nv-logo */
-        #agent-layer {
-            position: static;
-            pointer-events: none;
-        }
-
-        /* Standby Central N_V HUD Logo */
-        #standby-nv-logo {
-            position: fixed;
-            top: 46%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 9995;
-            pointer-events: none;
-            will-change: opacity, transform;
-            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.95));
-        }
-
-        .rect-build-target {
-            opacity: 0;
-            clip-path: inset(0% 100% 100% 0% round 8px);
-            will-change: clip-path, opacity;
-        }
-        .rect-build-target.built-complete {
-            opacity: 1 !important;
-            clip-path: none !important;
-        }
-
-        .tw-char {
-            opacity: 0;
-            display: inline;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-        .tw-char.typed {
-            opacity: 1;
-        }
-        .tw-char.just-typed {
-            background: rgba(6, 182, 212, 0.32);
-            color: #ffffff;
-            border-radius: 2px;
-        }
-
-        .marquee-box {
-            position: absolute;
-            top: 0; left: 0; width: 0; height: 0;
-            border: 1.5px solid var(--agent-color, #06b6d4);
-            background-color: var(--agent-bg, rgba(6, 182, 212, 0.08));
-            opacity: 0;
-            will-change: transform, width, height, opacity;
-            border-radius: 4px;
-            pointer-events: none;
-        }
-        body.show-wireframes .marquee-box {
-            opacity: 0.45 !important;
-            border-style: dashed;
-        }
-
-        .marquee-handle {
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            background: #ffffff;
-            border: 1px solid var(--agent-color, #06b6d4);
-        }
-        .marquee-handle.tl { top: -3px; left: -3px; }
-        .marquee-handle.tr { top: -3px; right: -3px; }
-        .marquee-handle.bl { bottom: -3px; left: -3px; }
-        .marquee-handle.br { bottom: -3px; right: -3px; }
-
-        .marquee-label {
-            position: absolute;
-            top: -19px;
-            left: -1.5px;
-            background: var(--agent-color, #06b6d4);
-            color: #000000;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 9px;
-            font-weight: 700;
-            padding: 1px 5px;
-            border-radius: 2px 2px 0 0;
-            white-space: nowrap;
-            letter-spacing: 0.02em;
-        }
-
-        .marquee-dims {
-            position: absolute;
-            bottom: -18px;
-            right: -1.5px;
-            background: rgba(10, 10, 10, 0.9);
-            border: 1px solid var(--agent-color, #06b6d4);
-            color: var(--agent-color, #06b6d4);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 9px;
-            padding: 0px 4px;
-            border-radius: 2px;
-            white-space: nowrap;
-        }
-
-        .swarm-cursor {
-            position: fixed;
-            top: 0; left: 0;
-            z-index: 9999;
-            will-change: transform, opacity;
-            pointer-events: none;
-            transition: opacity 1.2s ease;
-        }
-        .swarm-cursor-pill {
-            position: absolute;
-            top: 18px;
-            left: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 9px;
-            font-weight: 700;
-            color: #050505;
-            padding: 2px 6px;
-            border-radius: 3px;
-            white-space: nowrap;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-            letter-spacing: 0.03em;
-            opacity: 0;
-            will-change: opacity;
-        }
-
-        .faux-toolbar {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10000;
-            transition: opacity 1.2s ease, transform 1.2s ease;
-        }
-
-        @keyframes subtleFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(5px); }
-        }
-        .animate-subtle-float {
-            animation: subtleFloat 3.2s ease-in-out infinite;
-        }
-
-        /* ==========================================
-           HAKAI-STYLE HERO FULL-BLEED CONSTELLATION REVEAL
-           ========================================== */
-        #hero {
-            --spot-x: 50%;
-            --spot-y: 50%;
-            --spot-opacity: 0;
-        }
-
-        /* Faint ambient star chart base so the sky is subtly perceptible even before hover */
-        #hero-bg-base {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.14;
-        }
-
-        /* Spotlight-masked real constellation chart revealed on mouse movement */
-        #hero-bg-reveal {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 2;
-            opacity: var(--spot-opacity, 0);
-            transition: opacity 0.45s ease;
-            -webkit-mask-image: radial-gradient(430px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.72) 45%, rgba(0,0,0,0.18) 72%, transparent 100%);
-            mask-image: radial-gradient(430px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.72) 45%, rgba(0,0,0,0.18) 72%, transparent 100%);
-            will-change: opacity;
-        }
-
-        #hero-bg-glow {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            opacity: var(--spot-opacity, 0);
-            transition: opacity 0.45s ease;
-            background: radial-gradient(480px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(6, 182, 212, 0.11), rgba(239, 68, 68, 0.06) 45%, transparent 80%);
-        }
-
-        /* ==========================================
-           SANTA SLEIGH 6-FRAME EASTER EGG (NIGHT-GOLD, 60PX, 10FPS)
-           ========================================== */
-        #santa-sleigh-actor {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 60px;
-            height: 24px;
-            pointer-events: none;
-            z-index: 5;
-            opacity: 0;
-            will-change: transform, opacity;
-            transform-origin: 50% 50%;
-            filter: invert(92%) sepia(18%) saturate(450%) hue-rotate(350deg) brightness(105%) contrast(98%) drop-shadow(0 0 6px rgba(253, 224, 71, 0.35));
-        }
-
-        .sleigh-svg-frame {
-            position: absolute;
-            inset: 0;
-            width: 60px;
-            height: 24px;
-            display: none;
-            pointer-events: none;
-        }
-
-        .sleigh-svg-frame.is-active {
-            display: block;
-        }
-    </style>
+    <!-- Modular Stylesheets -->
+    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="styles/hud.css">
+    <link rel="stylesheet" href="styles/hero-constellations.css">
+    <link rel="stylesheet" href="styles/swarm-engine.css">
 </head>
 <body class="antialiased min-h-screen flex flex-col font-sans">
 
@@ -397,496 +72,20 @@
 
     <!-- Main Content -->
     <main class="flex-grow">
-        
+
         <!-- 1. Hero Section wrapped in Sticky Hero Lock for Swarm Engine (Full Horizontal Width & Increased Height) -->
         <div id="hero-sticky-wrap" class="relative w-full">
             <section id="hero" class="sticky top-16 w-full min-h-[88vh] lg:min-h-[92vh] py-28 lg:py-40 relative flex items-center overflow-hidden border-b border-white/5">
                 <!-- Interactive Spotlight Glow -->
                 <div id="hero-bg-glow" aria-hidden="true"></div>
 
-                <!-- Subtle Base Star Chart (Always faintly visible at 14% opacity) -->
-                <div id="hero-bg-base" aria-hidden="true">
-                    <svg class="w-full h-full object-cover" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M 0,620 Q 960,410 1920,560" fill="none" stroke="#06b6d4" stroke-width="0.7" stroke-dasharray="4 8" stroke-opacity="0.4"/>
-                        <path d="M 0,480 L 1920,480" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="2 10" stroke-opacity="0.25"/>
-                        <g fill="#ffffff" fill-opacity="0.45">
-                            <circle cx="240" cy="180" r="1.2"/><circle cx="790" cy="495" r="1.5"/><circle cx="885" cy="615" r="1.5"/>
-                            <circle cx="1010" cy="705" r="2"/><circle cx="1430" cy="740" r="1.4"/><circle cx="1555" cy="240" r="1.5"/>
-                            <circle cx="1220" cy="220" r="1.3"/><circle cx="620" cy="390" r="1.4"/><circle cx="480" cy="820" r="1.1"/>
-                        </g>
-                    </svg>
-                </div>
+                <!-- Subtle Base Star Chart (Mounted via js/graphics/constellations.js) -->
+                <div id="hero-bg-base" aria-hidden="true"></div>
 
                 <!-- Non-Repeating Full-Bleed Real Astronomical Constellation Map (Revealed by Spotlight) -->
                 <div id="hero-bg-reveal" aria-hidden="true">
-                    <svg class="w-full h-full object-cover" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <radialGradient id="nebula-m42" cx="50%" cy="50%" r="50%">
-                                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
-                                <stop offset="45%" stop-color="#06b6d4" stop-opacity="0.12"/>
-                                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
-                            </radialGradient>
-                            <radialGradient id="nebula-cygnus" cx="50%" cy="50%" r="50%">
-                                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.16"/>
-                                <stop offset="60%" stop-color="#a855f7" stop-opacity="0.06"/>
-                                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
-                            </radialGradient>
-                            <radialGradient id="nebula-antares" cx="50%" cy="50%" r="50%">
-                                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.22"/>
-                                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
-                            </radialGradient>
-                        </defs>
-
-                        <!-- CELESTIAL EQUATOR, ECLIPTIC ARC & ASTROMETRIC GRID -->
-                        <g fill="none">
-                            <!-- Celestial Equator (DEC 00° 00') -->
-                            <path d="M 0,535 L 1920,535" stroke="#ffffff" stroke-width="0.6" stroke-dasharray="3 9" stroke-opacity="0.22"/>
-                            <!-- Ecliptic Sine Curve -->
-                            <path d="M 0,680 Q 480,350 960,510 T 1920,410" stroke="#06b6d4" stroke-width="0.85" stroke-dasharray="6 8" stroke-opacity="0.32"/>
-                            <!-- Galactic Plane Reference Arc -->
-                            <path d="M 140,0 Q 940,560 1760,1080" stroke="#ef4444" stroke-width="0.65" stroke-dasharray="2 8" stroke-opacity="0.25"/>
-                            <!-- Right Ascension Meridians -->
-                            <path d="M 380,0 V 1080 M 820,0 V 1080 M 1280,0 V 1080 M 1680,0 V 1080" stroke="#ffffff" stroke-width="0.4" stroke-dasharray="2 14" stroke-opacity="0.14"/>
-                        </g>
-
-                        <!-- ASTROMETRIC HUD COORDINATE TELEMETRY -->
-                        <g font-family="JetBrains Mono, monospace" font-size="9" fill="#06b6d4" fill-opacity="0.45" letter-spacing="1.5">
-                            <text x="28" y="528">DEC 00°00' // CELESTIAL_EQUATOR</text>
-                            <text x="1710" y="528">RA 05h 35m // J2000.0</text>
-                            <text x="388" y="28">RA 18h</text>
-                            <text x="828" y="28">RA 06h</text>
-                            <text x="1288" y="28">RA 12h</text>
-                            <text x="1688" y="28">RA 16h</text>
-                        </g>
-
-                        <!-- =====================================================
-                             1. CASSIOPEIA (Upper Left - Classic 'W' Asterism)
-                             ===================================================== -->
-                        <g id="constellation-cassiopeia">
-                            <polyline points="155,145 215,205 275,172 338,225 405,168" fill="none" stroke="#06b6d4" stroke-width="1.1" stroke-opacity="0.65"/>
-                            <circle cx="155" cy="145" r="2.6" fill="#ffffff"/> <!-- Caph (Beta Cas) -->
-                            <circle cx="215" cy="205" r="3.2" fill="#ef4444"/> <!-- Schedar (Alpha Cas) -->
-                            <circle cx="215" cy="205" r="6.5" fill="none" stroke="#ef4444" stroke-width="0.7" stroke-opacity="0.55"/>
-                            <circle cx="275" cy="172" r="2.8" fill="#06b6d4"/> <!-- Gamma Cas -->
-                            <circle cx="338" cy="225" r="2.5" fill="#ffffff"/> <!-- Ruchbah (Delta Cas) -->
-                            <circle cx="405" cy="168" r="2.1" fill="#06b6d4"/> <!-- Segin (Epsilon Cas) -->
-                            <text x="210" y="232" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#06b6d4" fill-opacity="0.65" letter-spacing="1.5">CASSIOPEIA // α SCHEDAR</text>
-                        </g>
-
-                        <!-- =====================================================
-                             2. CYGNUS / NORTHERN CROSS (Mid-Left)
-                             ===================================================== -->
-                        <g id="constellation-cygnus">
-                            <circle cx="295" cy="495" r="68" fill="url(#nebula-cygnus)"/>
-                            <!-- Spine: Deneb -> Sadr -> Albireo -->
-                            <line x1="235" y1="435" x2="295" y2="495" stroke="#06b6d4" stroke-width="1.15" stroke-opacity="0.68"/>
-                            <line x1="295" y1="495" x2="395" y2="595" stroke="#06b6d4" stroke-width="1.15" stroke-opacity="0.68"/>
-                            <!-- Wings: Delta Cyg -> Sadr -> Gienah -->
-                            <polyline points="205,555 295,495 375,425" fill="none" stroke="#06b6d4" stroke-width="1.05" stroke-opacity="0.62"/>
-                            <line x1="155" y1="585" x2="205" y2="555" stroke="#06b6d4" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.5"/>
-                            <line x1="375" y1="425" x2="425" y2="395" stroke="#06b6d4" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.5"/>
-
-                            <!-- Deneb (Alpha Cygni - Supergiant) -->
-                            <circle cx="235" cy="435" r="3.8" fill="#ffffff"/>
-                            <circle cx="235" cy="435" r="8" fill="none" stroke="#06b6d4" stroke-width="0.8" stroke-opacity="0.65"/>
-                            <path d="M235,422 V448 M222,435 H248" stroke="#06b6d4" stroke-width="0.7" stroke-opacity="0.7"/>
-                            <!-- Sadr (Gamma Cygni) -->
-                            <circle cx="295" cy="495" r="3.0" fill="#06b6d4"/>
-                            <!-- Albireo (Beta Cygni - Double Star) -->
-                            <circle cx="395" cy="595" r="2.7" fill="#ef4444"/>
-                            <circle cx="399" cy="592" r="1.5" fill="#06b6d4"/>
-                            <!-- Wing stars -->
-                            <circle cx="205" cy="555" r="2.3" fill="#ffffff"/>
-                            <circle cx="375" cy="425" r="2.5" fill="#ffffff"/>
-                            <circle cx="155" cy="585" r="1.7" fill="#06b6d4"/>
-                            <circle cx="425" cy="395" r="1.7" fill="#06b6d4"/>
-                            <text x="175" y="415" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#06b6d4" fill-opacity="0.65" letter-spacing="1.5">CYGNUS // α DENEB</text>
-                        </g>
-
-                        <!-- =====================================================
-                             3. TAURUS & PLEIADES M45 (Center-Left)
-                             ===================================================== -->
-                        <g id="constellation-taurus">
-                            <!-- Hyades V-shape & Horns (Elnath & Tianguan) -->
-                            <polyline points="545,270 638,372 672,402 645,428 525,355" fill="none" stroke="#06b6d4" stroke-width="1.05" stroke-opacity="0.58"/>
-                            <line x1="672" y1="402" x2="718" y2="442" stroke="#06b6d4" stroke-width="0.9" stroke-opacity="0.5"/>
-                            <!-- Aldebaran (Alpha Tauri - Red Giant) -->
-                            <circle cx="645" cy="428" r="3.8" fill="#ef4444"/>
-                            <circle cx="645" cy="428" r="8" fill="none" stroke="#ef4444" stroke-width="0.8" stroke-dasharray="2 2" stroke-opacity="0.75"/>
-                            <!-- Elnath (Beta Tauri) & Tianguan (Zeta Tauri) -->
-                            <circle cx="545" cy="270" r="2.8" fill="#06b6d4"/>
-                            <circle cx="525" cy="355" r="2.4" fill="#ffffff"/>
-                            <circle cx="638" cy="372" r="2.0" fill="#ffffff"/>
-                            <circle cx="672" cy="402" r="2.1" fill="#ffffff"/>
-                            <circle cx="718" cy="442" r="2.0" fill="#06b6d4"/>
-
-                            <!-- M45 Pleiades Open Cluster -->
-                            <g transform="translate(568, 438)">
-                                <circle cx="0" cy="0" r="16" fill="none" stroke="#06b6d4" stroke-width="0.6" stroke-dasharray="2 3" stroke-opacity="0.55"/>
-                                <circle cx="-5" cy="-4" r="1.6" fill="#06b6d4"/>
-                                <circle cx="2" cy="-6" r="1.4" fill="#ffffff"/>
-                                <circle cx="6" cy="-1" r="1.8" fill="#06b6d4"/>
-                                <circle cx="-2" cy="3" r="1.5" fill="#ffffff"/>
-                                <circle cx="4" cy="5" r="1.3" fill="#06b6d4"/>
-                                <circle cx="-8" cy="2" r="1.2" fill="#ffffff"/>
-                                <text x="-22" y="26" font-family="JetBrains Mono, monospace" font-size="8" fill="#06b6d4" fill-opacity="0.55">M45_PLEIADES</text>
-                            </g>
-                            <text x="630" y="452" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#ef4444" fill-opacity="0.75" letter-spacing="1.5">TAURUS // α ALDEBARAN</text>
-                        </g>
-
-                        <!-- =====================================================
-                             4. ORION THE HUNTER (Center Focal Constellation)
-                             ===================================================== -->
-                        <g id="constellation-orion">
-                            <!-- Orion Nebula M42 Glow -->
-                            <circle cx="842" cy="602" r="52" fill="url(#nebula-m42)"/>
-
-                            <!-- Main Body Frame: Betelgeuse -> Meissa -> Bellatrix -> Mintaka -> Rigel -> Saiph -> Alnitak -> Betelgeuse -->
-                            <polygon points="790,485 832,442 878,498 855,562 888,635 805,648 825,574" fill="none" stroke="#06b6d4" stroke-width="1.15" stroke-opacity="0.65"/>
-                            <!-- Orion's Belt: Alnitak - Alnilam - Mintaka -->
-                            <polyline points="825,574 840,568 855,562" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-opacity="0.85"/>
-                            <!-- Orion's Shield / Bow -->
-                            <polyline points="878,498 928,482 936,508 932,538 918,564" fill="none" stroke="#06b6d4" stroke-width="0.85" stroke-dasharray="3 3" stroke-opacity="0.52"/>
-                            <!-- Sword hanging from Belt (M42) -->
-                            <line x1="840" y1="568" x2="842" y2="606" stroke="#ef4444" stroke-width="0.9" stroke-opacity="0.7"/>
-
-                            <!-- Betelgeuse (Alpha Orionis - Red Supergiant) -->
-                            <circle cx="790" cy="485" r="4.4" fill="#ef4444"/>
-                            <circle cx="790" cy="485" r="9.5" fill="none" stroke="#ef4444" stroke-width="0.9" stroke-opacity="0.75"/>
-                            <path d="M790,471 V499 M776,485 H804" stroke="#ef4444" stroke-width="0.75" stroke-opacity="0.8"/>
-
-                            <!-- Rigel (Beta Orionis - Blue Supergiant) -->
-                            <circle cx="888" cy="635" r="4.2" fill="#06b6d4"/>
-                            <circle cx="888" cy="635" r="9" fill="none" stroke="#06b6d4" stroke-width="0.85" stroke-opacity="0.75"/>
-                            <path d="M888,622 V648 M875,635 H901" stroke="#06b6d4" stroke-width="0.75" stroke-opacity="0.8"/>
-
-                            <!-- Meissa (Lambda), Bellatrix (Gamma), Saiph (Kappa) -->
-                            <circle cx="832" cy="442" r="2.2" fill="#06b6d4"/>
-                            <circle cx="878" cy="498" r="3.0" fill="#ffffff"/>
-                            <circle cx="805" cy="648" r="2.8" fill="#06b6d4"/>
-
-                            <!-- Belt Stars: Alnitak, Alnilam, Mintaka -->
-                            <circle cx="825" cy="574" r="2.6" fill="#06b6d4"/>
-                            <circle cx="840" cy="568" r="2.8" fill="#ffffff"/>
-                            <circle cx="855" cy="562" r="2.5" fill="#06b6d4"/>
-
-                            <!-- M42 Orion Nebula Reticle -->
-                            <circle cx="842" cy="602" r="4.5" fill="none" stroke="#ef4444" stroke-width="0.8" stroke-dasharray="2 2"/>
-                            <circle cx="842" cy="602" r="1.8" fill="#ef4444"/>
-
-                            <!-- Shield Stars -->
-                            <circle cx="928" cy="482" r="1.5" fill="#ffffff"/>
-                            <circle cx="936" cy="508" r="1.7" fill="#06b6d4"/>
-                            <circle cx="932" cy="538" r="1.6" fill="#ffffff"/>
-                            <circle cx="918" cy="564" r="1.4" fill="#06b6d4"/>
-
-                            <text x="720" y="468" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#ef4444" fill-opacity="0.8" letter-spacing="1.5">α BETELGEUSE</text>
-                            <text x="898" y="655" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#06b6d4" fill-opacity="0.8" letter-spacing="1.5">ORION // β RIGEL</text>
-                        </g>
-
-                        <!-- =====================================================
-                             5. CANIS MAJOR & SIRIUS (Lower Center)
-                             ===================================================== -->
-                        <g id="constellation-canis-major">
-                            <!-- Pointer line from Orion's Belt through Sirius -->
-                            <line x1="825" y1="574" x2="1012" y2="718" stroke="#06b6d4" stroke-width="0.6" stroke-dasharray="2 6" stroke-opacity="0.38"/>
-
-                            <!-- Canis Major stick figure -->
-                            <polyline points="1042,732 1012,718 982,788 955,818" fill="none" stroke="#06b6d4" stroke-width="1.1" stroke-opacity="0.62"/>
-                            <polyline points="1012,718 996,765 982,788 1018,808" fill="none" stroke="#06b6d4" stroke-width="1.0" stroke-opacity="0.55"/>
-
-                            <!-- Sirius (Alpha Canis Majoris - Brightest Star in the Night Sky) -->
-                            <circle cx="1012" cy="718" r="5.2" fill="#ffffff"/>
-                            <circle cx="1012" cy="718" r="12" fill="none" stroke="#06b6d4" stroke-width="1.0" stroke-opacity="0.8"/>
-                            <circle cx="1012" cy="718" r="19" fill="none" stroke="#06b6d4" stroke-width="0.5" stroke-dasharray="3 4" stroke-opacity="0.45"/>
-                            <!-- Diffraction Spikes -->
-                            <path d="M1012,692 V744 M986,718 H1038 M1000,706 L1024,730 M1024,706 L1000,730" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.85"/>
-
-                            <!-- Mirzam, Wezen, Adhara, Aludra -->
-                            <circle cx="1042" cy="732" r="2.6" fill="#06b6d4"/> <!-- Mirzam -->
-                            <circle cx="982" cy="788" r="2.9" fill="#ffffff"/>  <!-- Wezen -->
-                            <circle cx="1018" cy="808" r="3.1" fill="#06b6d4"/> <!-- Adhara -->
-                            <circle cx="955" cy="818" r="2.4" fill="#06b6d4"/>  <!-- Aludra -->
-                            <circle cx="996" cy="765" r="2.0" fill="#ffffff"/>
-
-                            <text x="1035" y="712" font-family="JetBrains Mono, monospace" font-size="10" fill="#ffffff" fill-opacity="0.85" letter-spacing="1.5">CANIS MAJOR // α SIRIUS (-1.46m)</text>
-                        </g>
-
-                        <!-- =====================================================
-                             6. URSA MAJOR / BIG DIPPER (Upper Center-Right)
-                             ===================================================== -->
-                        <g id="constellation-ursa-major">
-                            <!-- Plough Bowl & Handle: Dubhe -> Merak -> Phecda -> Megrez -> Alioth -> Mizar -> Alkaid -->
-                            <polyline points="1085,172 1098,228 1178,236 1188,186 1085,172" fill="none" stroke="#06b6d4" stroke-width="1.15" stroke-opacity="0.65"/>
-                            <polyline points="1188,186 1255,198 1312,188 1382,218" fill="none" stroke="#06b6d4" stroke-width="1.2" stroke-opacity="0.68"/>
-
-                            <circle cx="1085" cy="172" r="3.2" fill="#ef4444"/> <!-- Dubhe (Alpha UMa) -->
-                            <circle cx="1085" cy="172" r="7" fill="none" stroke="#ef4444" stroke-width="0.7" stroke-opacity="0.55"/>
-                            <circle cx="1098" cy="228" r="2.8" fill="#06b6d4"/> <!-- Merak (Beta UMa) -->
-                            <circle cx="1178" cy="236" r="2.7" fill="#ffffff"/> <!-- Phecda (Gamma UMa) -->
-                            <circle cx="1188" cy="186" r="2.2" fill="#06b6d4"/> <!-- Megrez (Delta UMa) -->
-                            <circle cx="1255" cy="198" r="3.3" fill="#ffffff"/> <!-- Alioth (Epsilon UMa) -->
-                            <circle cx="1312" cy="188" r="2.9" fill="#06b6d4"/> <!-- Mizar (Zeta UMa) -->
-                            <circle cx="1316" cy="183" r="1.4" fill="#ffffff"/> <!-- Alcor (Binary companion) -->
-                            <circle cx="1382" cy="218" r="3.1" fill="#06b6d4"/> <!-- Alkaid (Eta UMa) -->
-
-                            <text x="1085" y="152" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#06b6d4" fill-opacity="0.65" letter-spacing="1.5">URSA MAJOR // α DUBHE — ζ MIZAR</text>
-                        </g>
-
-                        <!-- =====================================================
-                             7. SCORPIUS & ANTARES (Upper/Mid Right)
-                             ===================================================== -->
-                        <g id="constellation-scorpius">
-                            <!-- Antares Nebula Glow -->
-                            <circle cx="1548" cy="392" r="56" fill="url(#nebula-antares)"/>
-
-                            <!-- Claws: Graffias, Dschubba, Pi Sco -->
-                            <polyline points="1465,305 1548,392" fill="none" stroke="#06b6d4" stroke-width="1.1" stroke-opacity="0.62"/>
-                            <polyline points="1450,348 1502,368 1548,392" fill="none" stroke="#06b6d4" stroke-width="1.1" stroke-opacity="0.62"/>
-                            <polyline points="1468,395 1502,368" fill="none" stroke="#06b6d4" stroke-width="0.95" stroke-opacity="0.55"/>
-
-                            <!-- Scorpion Tail & Stinger: Antares -> Tau -> Epsilon -> Zeta -> Eta -> Sargas -> Shaula -> Lesath -->
-                            <polyline points="1548,392 1582,425 1618,478 1648,542 1682,585 1742,572 1775,528 1752,492 1738,498" fill="none" stroke="#06b6d4" stroke-width="1.2" stroke-opacity="0.68"/>
-
-                            <!-- Antares (Alpha Scorpii - Red Supergiant Heart of the Scorpion) -->
-                            <circle cx="1548" cy="392" r="4.5" fill="#ef4444"/>
-                            <circle cx="1548" cy="392" r="10" fill="none" stroke="#ef4444" stroke-width="0.95" stroke-opacity="0.8"/>
-                            <path d="M1548,376 V408 M1532,392 H1564" stroke="#ef4444" stroke-width="0.8" stroke-opacity="0.85"/>
-
-                            <!-- Claw & Tail Stars -->
-                            <circle cx="1465" cy="305" r="2.6" fill="#06b6d4"/> <!-- Graffias (Beta Sco) -->
-                            <circle cx="1450" cy="348" r="2.8" fill="#ffffff"/> <!-- Dschubba (Delta Sco) -->
-                            <circle cx="1468" cy="395" r="2.4" fill="#06b6d4"/> <!-- Pi Sco -->
-                            <circle cx="1502" cy="368" r="2.2" fill="#ffffff"/> <!-- Sigma Sco -->
-                            <circle cx="1582" cy="425" r="2.3" fill="#06b6d4"/> <!-- Tau Sco -->
-                            <circle cx="1618" cy="478" r="2.8" fill="#ffffff"/> <!-- Epsilon Sco -->
-                            <circle cx="1648" cy="542" r="2.4" fill="#06b6d4"/> <!-- Zeta Sco -->
-                            <circle cx="1682" cy="585" r="2.5" fill="#ffffff"/> <!-- Eta Sco -->
-                            <circle cx="1742" cy="572" r="3.1" fill="#06b6d4"/> <!-- Sargas (Theta Sco) -->
-                            <circle cx="1775" cy="528" r="2.3" fill="#ffffff"/> <!-- Iota Sco -->
-                            <circle cx="1752" cy="492" r="3.3" fill="#06b6d4"/> <!-- Shaula (Lambda Sco) -->
-                            <circle cx="1738" cy="498" r="2.4" fill="#ffffff"/> <!-- Lesath (Upsilon Sco) -->
-
-                            <text x="1564" y="384" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#ef4444" fill-opacity="0.85" letter-spacing="1.5">SCORPIUS // α ANTARES</text>
-                        </g>
-
-                        <!-- =====================================================
-                             8. CRUX / SOUTHERN CROSS & ALPHA/BETA CENTAURI (Lower Right)
-                             ===================================================== -->
-                        <g id="constellation-crux">
-                            <!-- Southern Cross Axes: Gacrux (top) -> Acrux (bottom), Mimosa (left) -> Imai (right) -->
-                            <line x1="1385" y1="695" x2="1398" y2="812" stroke="#06b6d4" stroke-width="1.35" stroke-opacity="0.82"/>
-                            <line x1="1342" y1="742" x2="1436" y2="756" stroke="#06b6d4" stroke-width="1.35" stroke-opacity="0.82"/>
-
-                            <!-- Pointer Line from Alpha & Beta Centauri to Crux -->
-                            <polyline points="1612,795 1528,772 1392,754" fill="none" stroke="#ef4444" stroke-width="0.75" stroke-dasharray="3 5" stroke-opacity="0.5"/>
-
-                            <!-- Acrux (Alpha Crucis - Bottom Star) -->
-                            <circle cx="1398" cy="812" r="4.0" fill="#06b6d4"/>
-                            <circle cx="1398" cy="812" r="8.5" fill="none" stroke="#06b6d4" stroke-width="0.85" stroke-opacity="0.75"/>
-                            <!-- Mimosa (Beta Crucis - Left Star) -->
-                            <circle cx="1342" cy="742" r="3.5" fill="#ffffff"/>
-                            <!-- Gacrux (Gamma Crucis - Top Red Giant) -->
-                            <circle cx="1385" cy="695" r="3.4" fill="#ef4444"/>
-                            <!-- Imai (Delta Crucis - Right Star) -->
-                            <circle cx="1436" cy="756" r="2.8" fill="#06b6d4"/>
-                            <!-- Intrometida (Epsilon Crucis - 5th Star) -->
-                            <circle cx="1414" cy="776" r="2.1" fill="#ef4444"/>
-
-                            <!-- Alpha Centauri (Rigil Kentaurus) & Beta Centauri (Hadar) -->
-                            <circle cx="1612" cy="795" r="4.2" fill="#ffffff"/>
-                            <circle cx="1612" cy="795" r="9" fill="none" stroke="#ef4444" stroke-width="0.8" stroke-opacity="0.65"/>
-                            <circle cx="1528" cy="772" r="3.6" fill="#06b6d4"/>
-
-                            <text x="1335" y="838" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#06b6d4" fill-opacity="0.8" letter-spacing="1.5">CRUX // α ACRUX (SOUTHERN CROSS)</text>
-                            <text x="1532" y="818" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#ef4444" fill-opacity="0.7" letter-spacing="1.2">α &amp; β CENTAURI</text>
-                        </g>
-
-                        <!-- =====================================================
-                             9. SPARSE OCCASIONAL FIELD STARS (Uncluttered Deep Sky)
-                             ===================================================== -->
-                        <g fill="#ffffff" fill-opacity="0.5">
-                            <circle cx="88" cy="92" r="1.1"/>
-                            <circle cx="118" cy="312" r="1.3" fill="#06b6d4"/>
-                            <circle cx="72" cy="745" r="1.2"/>
-                            <circle cx="195" cy="885" r="1.4" fill="#ef4444"/>
-                            <circle cx="342" cy="812" r="1.0"/>
-                            <circle cx="465" cy="118" r="1.2" fill="#06b6d4"/>
-                            <circle cx="485" cy="642" r="1.1"/>
-                            <circle cx="592" cy="895" r="1.3"/>
-                            <circle cx="712" cy="165" r="1.2"/>
-                            <circle cx="748" cy="295" r="1.0" fill="#06b6d4"/>
-                            <circle cx="728" cy="790" r="1.4"/>
-                            <circle cx="892" cy="128" r="1.1"/>
-                            <circle cx="945" cy="318" r="1.3" fill="#ef4444"/>
-                            <circle cx="1065" cy="435" r="1.1"/>
-                            <circle cx="1142" cy="595" r="1.2" fill="#06b6d4"/>
-                            <circle cx="1185" cy="895" r="1.0"/>
-                            <circle cx="1245" cy="395" r="1.3"/>
-                            <circle cx="1295" cy="542" r="1.1" fill="#06b6d4"/>
-                            <circle cx="1445" cy="112" r="1.4"/>
-                            <circle cx="1595" cy="148" r="1.1" fill="#06b6d4"/>
-                            <circle cx="1690" cy="242" r="1.2"/>
-                            <circle cx="1825" cy="185" r="1.3" fill="#ef4444"/>
-                            <circle cx="1855" cy="385" r="1.0"/>
-                            <circle cx="1840" cy="685" r="1.4" fill="#06b6d4"/>
-                            <circle cx="1765" cy="895" r="1.2"/>
-                            <circle cx="1485" cy="935" r="1.1"/>
-                        </g>
-                    </svg>
-
-                    <!-- Santa Sleigh & 3 Reindeer 6-Frame SVG Animation (40px wide, Night-Gold, 10 FPS, Revealed only by Mouse Spotlight) -->
-                    <div id="santa-sleigh-actor" aria-hidden="true">
-                        <!-- Shared SVG Definitions for Sleigh Base & 6 Anatomical Reindeer Poses -->
-                        <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <!-- Sleigh Base -->
-                                <g id="sh-sleigh-base" fill="#0d0d0d">
-                                    <path d="M 75,235 L 185,235 C 215,235 230,215 225,198 C 222,188 210,188 208,196 C 206,202 214,205 216,200 C 219,212 206,227 185,227 L 75,227 Z" />
-                                    <path d="M 105,212 L 98,231 M 140,212 L 138,231 M 175,212 L 182,231" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" />
-                                    <path d="M 58,172 C 66,154 84,162 88,186 C 112,192 155,192 178,180 C 184,170 196,166 203,174 C 207,179 201,188 195,185 C 195,206 180,218 155,218 L 105,218 C 80,218 70,202 69,180 C 67,170 61,168 58,172 Z" />
-                                    <circle cx="200" cy="179" r="3.5" />
-                                    <path d="M 84,208 C 80,174 92,154 106,154 C 122,154 136,174 138,208 Z" />
-                                    <path d="M 106,155 L 97,141 M 106,155 L 116,142 M 106,155 C 93,147 93,161 106,157 C 119,161 119,147 106,155" stroke="#0d0d0d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M 122,210 C 122,172 134,148 152,148 C 168,148 178,168 178,210 Z" />
-                                    <circle cx="152" cy="138" r="11.5" />
-                                    <path d="M 160,134 C 166,134 167,140 161,141 Z" />
-                                    <path d="M 155,140 C 170,144 174,160 162,168 C 150,170 144,158 148,144 Z" />
-                                    <path d="M 141,139 C 141,127 154,124 162,131 C 150,118 132,120 114,128 C 128,132 136,135 141,139 Z" />
-                                    <circle cx="111" cy="128" r="4" />
-                                    <path d="M 156,158 L 183,145" stroke="#0d0d0d" stroke-width="8.5" stroke-linecap="round" />
-                                    <path d="M 69,176 C 62,156 48,156 46,176" stroke="#0d0d0d" stroke-width="5" fill="none" stroke-linecap="round" />
-                                    <g transform="translate(46, 176) rotate(2)">
-                                        <line x1="0" y1="0" x2="0" y2="8" stroke="#0d0d0d" stroke-width="2" />
-                                        <polygon points="-6,8 6,8 8,13 -8,13" />
-                                        <polygon points="-6,13 6,13 4,24 -4,24" fill="none" stroke="#0d0d0d" stroke-width="2" />
-                                        <line x1="0" y1="13" x2="0" y2="24" stroke="#0d0d0d" stroke-width="1.5" />
-                                        <polygon points="-5,24 5,24 6,27 -6,27" />
-                                    </g>
-                                </g>
-
-                                <!-- Pose 1: Ápice da Extensão -->
-                                <g id="sh-pose-1" fill="#0d0d0d">
-                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
-                                    <path d="M -26,9 C -39,12 -56,15 -69,17 C -75,18 -81,17 -82,14 C -80,11 -74,13 -68,11 C -55,8 -41,5 -31,3 Z" />
-                                    <path d="M -16,12 C -29,17 -44,22 -57,25 C -63,26 -70,25 -70,22 C -68,19 -62,20 -55,17 C -43,13 -32,8 -24,6 Z" />
-                                    <path d="M 26,15 C 37,8 49,2 56,4 C 60,6 59,16 54,24 C 51,28 47,30 46,27 C 46,24 49,21 51,17 C 53,12 53,9 50,9 C 44,9 34,15 23,18 Z" />
-                                    <path d="M 32,13 C 44,4 58,-2 65,1 C 69,3 67,15 62,24 C 59,28 54,30 53,27 C 53,24 57,21 59,16 C 61,10 61,6 58,6 C 52,6 40,13 30,17 Z" />
-                                </g>
-
-                                <!-- Pose 2: Voo Amplo -->
-                                <g id="sh-pose-2" fill="#0d0d0d">
-                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
-                                    <path d="M -26,10 C -36,16 -50,22 -61,26 C -66,28 -72,28 -73,25 C -71,22 -66,23 -61,20 C -50,15 -39,9 -31,4 Z" />
-                                    <path d="M -16,13 C -26,21 -38,29 -49,34 C -54,36 -61,35 -61,32 C -59,29 -54,30 -48,26 C -39,20 -30,13 -24,7 Z" />
-                                    <path d="M 25,16 C 33,11 41,6 44,8 C 46,10 44,22 39,31 C 36,35 32,38 31,35 C 31,32 34,29 36,25 C 38,19 40,14 38,13 C 35,13 28,18 22,19 Z" />
-                                    <path d="M 31,14 C 40,7 50,2 53,5 C 55,8 53,22 47,32 C 44,37 39,39 38,36 C 38,33 42,30 44,25 C 47,18 49,12 47,10 C 44,10 36,16 29,18 Z" />
-                                </g>
-
-                                <!-- Pose 3: Mergulho -->
-                                <g id="sh-pose-3" fill="#0d0d0d">
-                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
-                                    <path d="M -25,12 C -31,21 -38,31 -44,39 C -47,43 -53,44 -54,41 C -53,38 -48,37 -45,32 C -39,24 -33,15 -29,6 Z" />
-                                    <path d="M -16,14 C -21,23 -26,33 -31,41 C -34,45 -40,46 -41,43 C -40,40 -35,39 -32,34 C -27,26 -23,17 -21,8 Z" />
-                                    <path d="M 23,17 C 26,24 27,32 23,41 C 21,45 16,47 15,44 C 15,41 18,39 20,34 C 22,28 21,22 18,18 Z" />
-                                    <path d="M 30,15 C 34,23 36,32 32,42 C 30,46 25,48 24,45 C 24,42 27,39 29,34 C 31,27 30,20 26,17 Z" />
-                                </g>
-
-                                <!-- Pose 4: Suspensão Recolhida -->
-                                <g id="sh-pose-4" fill="#0d0d0d">
-                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
-                                    <path d="M -24,12 C -20,22 -14,31 -8,38 C -5,41 -9,45 -12,43 C -16,39 -22,30 -27,20 C -29,15 -29,10 -24,12 Z" />
-                                    <path d="M -15,14 C -10,24 -4,32 2,39 C 5,42 1,46 -2,44 C -7,40 -13,31 -18,21 C -20,16 -19,12 -15,14 Z" />
-                                    <path d="M 24,16 C 20,24 12,31 2,33 C -3,34 -6,30 -2,28 C 5,26 12,21 16,15 Z" />
-                                    <path d="M 31,15 C 26,25 17,33 6,36 C 1,37 -2,33 2,31 C 10,28 18,22 23,15 Z" />
-                                </g>
-
-                                <!-- Pose 5: Impulso Traseiro -->
-                                <g id="sh-pose-5" fill="#0d0d0d">
-                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
-                                    <path d="M -26,12 C -32,22 -40,33 -47,42 C -50,46 -56,47 -57,44 C -56,41 -51,40 -48,35 C -41,26 -35,16 -30,6 Z" />
-                                    <path d="M -16,14 C -22,25 -29,36 -35,45 C -38,49 -44,50 -45,47 C -44,44 -39,43 -36,38 C -30,29 -25,19 -22,9 Z" />
-                                    <path d="M 24,16 C 32,14 40,14 42,18 C 44,22 36,32 28,36 C 24,38 20,37 21,34 C 22,31 27,30 31,26 C 35,22 36,19 33,18 C 29,18 24,19 20,19 Z" />
-                                    <path d="M 30,14 C 40,11 49,11 51,15 C 53,20 45,31 36,36 C 32,38 27,37 28,34 C 29,31 35,29 39,25 C 43,20 45,17 42,16 C 38,16 32,18 27,18 Z" />
-                                </g>
-
-                                <!-- Pose 6: Pré-Extensão Ascendente -->
-                                <g id="sh-pose-6" fill="#0d0d0d">
-                                    <path d="M 29,-39 C 18,-53 -2,-60 -19,-72 C -23,-75 -26,-81 -25,-86 M 9,-59 C 7,-67 6,-74 8,-80 M -6,-65 C -9,-73 -11,-79 -10,-85 M 26,-38 C 12,-43 -8,-40 -26,-47 C -32,-50 -37,-55 -39,-60 M 6,-41 C 2,-48 0,-54 1,-59 M -11,-43 C -16,-50 -19,-56 -19,-61 M 31,-39 C 34,-46 37,-51 40,-54 M 27,-39 C 28,-45 29,-49 31,-52" stroke="#0d0d0d" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                                    <path d="M -30,-3 C -15,-3 2,-1 12,-6 C 20,-12 22,-27 24,-37 L 16,-35 C 18,-38 21,-40 25,-39 C 27,-42 32,-42 36,-40 C 41,-39 48,-37 50,-35 C 51,-33 48,-31 44,-30 C 40,-29 36,-29 34,-27 C 36,-17 42,-3 40,8 C 38,16 30,20 20,20 C 4,20 -10,16 -22,19 C -28,16 -33,10 -32,2 C -36,-2 -38,-9 -34,-14 C -32,-11 -31,-7 -30,-3 Z" />
-                                    <path d="M -26,11 C -35,18 -47,26 -57,32 C -62,35 -68,35 -69,32 C -67,29 -62,29 -57,25 C -47,19 -37,12 -30,5 Z" />
-                                    <path d="M -16,13 C -25,22 -35,31 -45,38 C -50,41 -56,40 -57,37 C -55,34 -50,34 -44,29 C -36,22 -28,15 -23,8 Z" />
-                                    <path d="M 25,16 C 35,10 45,5 49,7 C 52,9 49,21 43,29 C 40,33 36,35 35,32 C 35,29 38,26 41,22 C 43,17 44,13 42,12 C 38,12 30,17 22,19 Z" />
-                                    <path d="M 31,14 C 42,6 54,1 58,4 C 61,7 58,20 51,29 C 48,33 43,35 42,32 C 42,29 46,26 49,21 C 52,15 53,10 51,9 C 47,9 37,15 29,18 Z" />
-                                </g>
-                            </defs>
-                        </svg>
-
-                        <!-- Frame 1 -->
-                        <svg class="sleigh-svg-frame is-active" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M 121,144 C 128,155 134,169 141,175 C 204,189 284,178 361,145 C 424,119 464,132 522,113 C 580,95 622,134 682,122" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
-                            <path d="M 138,181 C 204,196 284,186 359,151" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
-                            <use href="#sh-sleigh-base" transform="translate(80, 199) rotate(-4) translate(-140, -195)" />
-                            <use href="#sh-pose-1" transform="translate(335, 160) rotate(-21)" />
-                            <use href="#sh-pose-5" transform="translate(495, 128) rotate(-12)" />
-                            <use href="#sh-pose-3" transform="translate(655, 124) rotate(5)" />
-                        </svg>
-
-                        <!-- Frame 2 -->
-                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M 122,148 C 129,158 135,172 142,177 C 205,192 285,186 362,154 C 425,126 465,112 522,102 C 580,92 622,146 682,130" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
-                            <path d="M 140,183 C 205,199 285,194 360,160" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
-                            <use href="#sh-sleigh-base" transform="translate(80, 200) rotate(-3) translate(-140, -195)" />
-                            <use href="#sh-pose-2" transform="translate(335, 168) rotate(-18)" />
-                            <use href="#sh-pose-6" transform="translate(495, 116) rotate(-10)" />
-                            <use href="#sh-pose-4" transform="translate(655, 132) rotate(7)" />
-                        </svg>
-
-                        <!-- Frame 3 -->
-                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M 122,154 C 129,164 135,177 141,182 C 206,202 288,197 362,164 C 425,132 465,112 522,98 C 580,86 622,135 682,121" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
-                            <path d="M 139,188 C 206,209 288,204 360,170" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
-                            <use href="#sh-sleigh-base" transform="translate(80, 203) rotate(-1) translate(-140, -195)" />
-                            <use href="#sh-pose-3" transform="translate(335, 176) rotate(-13)" />
-                            <use href="#sh-pose-1" transform="translate(495, 110) rotate(-6)" />
-                            <use href="#sh-pose-5" transform="translate(655, 126) rotate(0)" />
-                        </svg>
-
-                        <!-- Frame 4 -->
-                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M 122,161 C 129,170 135,181 141,186 C 208,211 290,206 362,171 C 425,136 465,126 522,108 C 580,92 622,118 682,107" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
-                            <path d="M 139,192 C 208,218 290,213 360,177" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
-                            <use href="#sh-sleigh-base" transform="translate(80, 205) rotate(1) translate(-140, -195)" />
-                            <use href="#sh-pose-4" transform="translate(335, 182) rotate(-10)" />
-                            <use href="#sh-pose-2" transform="translate(495, 118) rotate(-4)" />
-                            <use href="#sh-pose-6" transform="translate(655, 114) rotate(-3)" />
-                        </svg>
-
-                        <!-- Frame 5 -->
-                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M 123,152 C 130,162 135,176 141,181 C 206,196 286,191 362,161 C 425,134 465,142 522,121 C 580,100 622,114 682,102" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
-                            <path d="M 139,187 C 206,203 286,198 360,167" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
-                            <use href="#sh-sleigh-base" transform="translate(80, 202) rotate(-1) translate(-140, -195)" />
-                            <use href="#sh-pose-5" transform="translate(335, 174) rotate(-16)" />
-                            <use href="#sh-pose-3" transform="translate(495, 128) rotate(-2)" />
-                            <use href="#sh-pose-1" transform="translate(655, 108) rotate(-1)" />
-                        </svg>
-
-                        <!-- Frame 6 -->
-                        <svg class="sleigh-svg-frame" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M 121,146 C 128,156 135,171 142,176 C 205,189 285,180 361,150 C 424,124 464,152 522,126 C 580,100 622,124 682,111" fill="none" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" />
-                            <path d="M 140,182 C 205,196 285,187 359,156" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" />
-                            <use href="#sh-sleigh-base" transform="translate(80, 199) rotate(-3) translate(-140, -195)" />
-                            <use href="#sh-pose-6" transform="translate(335, 164) rotate(-20)" />
-                            <use href="#sh-pose-4" transform="translate(495, 135) rotate(-6)" />
-                            <use href="#sh-pose-2" transform="translate(655, 116) rotate(2)" />
-                        </svg>
-                    </div>
+                    <!-- Santa Sleigh & 3 Reindeer 6-Frame SVG Animation (Mounted via js/graphics/santa-sleigh-svg.js) -->
+                    <div id="santa-sleigh-actor" aria-hidden="true"></div>
                 </div>
 
                 <!-- Top-Right Telemetry Status -->
@@ -907,15 +106,15 @@
                                 <span class="text-white">01 //</span> IDENTIFICATION_LOG
                             </span>
                         </div>
-                        
+
                         <h2 class="text-6xl md:text-8xl font-black text-white leading-[1.1] mb-4 uppercase tracking-tighter">
                             GIAN V.
                         </h2>
-                        
+
                         <h3 class="text-xl md:text-3xl font-mono text-primary mb-10 uppercase tracking-tight font-bold">
                             Software Developer <span class="text-gray-600">|</span> Security-First Coding <span class="text-gray-600">|</span> Cybersecurity Student
                         </h3>
-                        
+
                         <div class="flex flex-wrap gap-4">
                             <a id="hero-cta" href="#about" class="bg-primary hover:bg-red-500 text-white font-bold py-3 px-6 rounded-md text-sm transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
                                 INICIALIZAR VARREDURA <span class="font-mono">↘</span>
@@ -941,7 +140,7 @@
         <!-- 2. About Section -->
         <section id="about" class="max-w-7xl mx-auto px-6 py-20 border-t border-white/5 relative">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                
+
                 <div class="lg:col-span-4">
                     <span class="text-primary text-xs font-mono font-bold tracking-widest block mb-2">02 // PROFILE_DATA</span>
                     <h2 class="text-3xl md:text-5xl font-black text-white uppercase tracking-tight">Sobre.</h2>
@@ -961,7 +160,7 @@
                             <div class="w-3 h-3 rounded-full bg-green-500"></div>
                             <span class="text-gray-400 font-mono text-xs ml-2">cat profile.txt</span>
                         </div>
-                        
+
                         <div class="relative z-10 text-gray-300 font-mono text-sm md:text-base leading-relaxed space-y-6">
                             <p>
                                 <span class="text-cyan-400">></span> Desenvolvedor Full Stack com foco em Segurança Ofensiva e Pesquisa de Vulnerabilidades.
@@ -997,7 +196,7 @@
 
             <!-- Project Cards Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
+
                 <!-- Project: Insetário Virtual -->
                 <div class="hud-box bg-black/40 border border-white/10 hover:border-blue-500/50 rounded-lg p-6 flex flex-col group transition-colors relative overflow-hidden">
                     <div class="scanline group-hover:opacity-30"></div>
@@ -1112,16 +311,16 @@
                 <!-- Job 1 -->
                 <div class="exp-card bg-[#111] border border-white/5 rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center gap-6 hover:border-yellow-500/50 transition-colors relative overflow-hidden group">
                     <div class="scanline group-hover:opacity-20 transition-opacity"></div>
-                    
+
                     <div class="px-3 py-1.5 border border-yellow-500/30 rounded text-yellow-500 font-mono text-xs whitespace-nowrap shrink-0 relative z-10 w-48 text-center bg-yellow-500/5">
                         Dez 2025 — Presente
                     </div>
-                    
+
                     <div class="flex-grow relative z-10">
                         <h3 class="text-lg md:text-xl font-bold text-white mb-1">Engenheiro de Software</h3>
                         <p class="text-xs text-gray-400 font-mono uppercase tracking-wide">@ CENCICIA</p>
                     </div>
-                    
+
                     <div class="border border-white/10 text-gray-500 px-3 py-1 text-[10px] font-mono rounded shrink-0 relative z-10">
                         Tempo Integral
                     </div>
@@ -1130,16 +329,16 @@
                 <!-- Job 2 -->
                 <div class="exp-card bg-[#111] border border-white/5 rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center gap-6 hover:border-yellow-500/50 transition-colors relative overflow-hidden group">
                     <div class="scanline group-hover:opacity-20 transition-opacity"></div>
-                    
+
                     <div class="px-3 py-1.5 border border-gray-600 rounded text-gray-400 font-mono text-xs whitespace-nowrap shrink-0 relative z-10 w-48 text-center bg-white/5">
                         Jun 2025 — Dez 2025
                     </div>
-                    
+
                     <div class="flex-grow relative z-10">
                         <h3 class="text-lg md:text-xl font-bold text-white mb-1">Desenvolvedor de Front-end</h3>
                         <p class="text-xs text-gray-400 font-mono uppercase tracking-wide">@ Includer</p>
                     </div>
-                    
+
                     <div class="border border-white/10 text-gray-500 px-3 py-1 text-[10px] font-mono rounded shrink-0 relative z-10">
                         7 meses
                     </div>
@@ -1148,16 +347,16 @@
                 <!-- Job 3 -->
                 <div class="exp-card bg-[#111] border border-white/5 rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center gap-6 hover:border-yellow-500/50 transition-colors relative overflow-hidden group">
                     <div class="scanline group-hover:opacity-20 transition-opacity"></div>
-                    
+
                     <div class="px-3 py-1.5 border border-gray-600 rounded text-gray-400 font-mono text-xs whitespace-nowrap shrink-0 relative z-10 w-48 text-center bg-white/5">
                         Dez 2024 — Mai 2025
                     </div>
-                    
+
                     <div class="flex-grow relative z-10">
                         <h3 class="text-lg md:text-xl font-bold text-white mb-1">Desenvolvedor React (Estágio)</h3>
                         <p class="text-xs text-gray-400 font-mono uppercase tracking-wide">@ Compass UOL</p>
                     </div>
-                    
+
                     <div class="border border-white/10 text-gray-500 px-3 py-1 text-[10px] font-mono rounded shrink-0 relative z-10">
                         6 meses
                     </div>
@@ -1175,7 +374,7 @@
             <div class="edu-card bg-gradient-to-r from-[#111] to-bgDark border border-green-500/20 rounded-xl p-6 md:p-10 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <!-- BG Glow -->
                 <div class="absolute top-0 right-0 w-64 h-64 bg-green-500/5 rounded-full blur-3xl pointer-events-none"></div>
-                
+
                 <div class="relative z-10">
                     <h3 class="text-2xl font-black text-white mb-2">Análise e Desenvolvimento de Sistemas</h3>
                     <p class="text-sm font-mono text-green-400 uppercase tracking-widest mb-4">Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Sul (IFRS)</p>
@@ -1195,7 +394,7 @@
         <section id="certifications" class="max-w-7xl mx-auto px-6 py-20 border-t border-white/5 relative">
             <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                    <span class="text-blue-500 text-xs font-mono font-bold tracking-widest block mb-2">06 // CREDENTIALS_&_LICENSES</span>
+                    <span class="text-blue-500 text-xs font-mono font-bold tracking-widest block mb-2">06 // CREDENTIALS_&amp;_LICENSES</span>
                     <h2 class="text-3xl md:text-5xl font-black text-white uppercase tracking-tight">Certificados.</h2>
                 </div>
                 <div class="border border-blue-500/30 px-4 py-2 rounded text-[10px] font-mono text-blue-400 uppercase tracking-widest bg-blue-500/10">
@@ -1204,7 +403,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
+
                 <!-- Cert 1: Cisco -->
                 <div class="hud-box bg-panel border border-white/10 hover:border-blue-500/50 rounded-lg overflow-hidden flex flex-col transition-all group">
                     <div class="p-4 border-b border-white/5 flex justify-between items-center bg-black/40">
@@ -1215,7 +414,7 @@
                         <div class="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <h3 class="text-xl md:text-2xl font-bold text-white mb-2 relative z-10">Introduction to Cybersecurity</h3>
                         <p class="text-xs font-mono text-gray-400 mb-6 relative z-10">Competências: Cyber Best Practices, Cibersegurança, etc.</p>
-                        
+
                         <div class="relative z-10 mt-auto">
                             <a href="https://www.credly.com/badges/2ba706bb-517e-43a4-91c8-dbbd956ac348/linked_in_profile" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-white/20 hover:border-blue-500 text-gray-300 hover:text-blue-400 text-xs font-mono px-4 py-2 rounded transition-colors">
                                 EXIBIR CREDENCIAL ↗
@@ -1235,7 +434,7 @@
                         <h3 class="text-xl md:text-2xl font-bold text-white mb-2 relative z-10">AWS Certified Cloud Practitioner</h3>
                         <p class="text-xs font-mono text-gray-400 mb-2 relative z-10">Amazon Web Services (AWS)</p>
                         <p class="text-[10px] font-mono text-gray-600 mb-6 relative z-10 break-all">ID: 31dda890e38b4fcda657c4956863421b</p>
-                        
+
                         <div class="relative z-10 mt-auto">
                             <a href="https://cp.certmetrics.com/amazon/en/public/verify/credential" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-white/20 hover:border-[#ff9900] text-gray-300 hover:text-[#ff9900] text-xs font-mono px-4 py-2 rounded transition-colors">
                                 EXIBIR CREDENCIAL ↗
@@ -1266,21 +465,21 @@
                 <p class="text-gray-400"><span class="text-cyan-500">root@gian:~#</span> ./init_handshake.sh</p>
                 <p class="text-gray-300">> ESTABELECER CONEXÃO SEGURA...</p>
                 <p class="text-gray-500">> RESOLVENDO ENDEREÇOS...</p>
-                
+
                 <div class="pl-4 border-l border-gray-800 space-y-2 mt-4">
                     <p class="text-gray-400">
-                        <span class="text-cyan-500">> execute</span> 
+                        <span class="text-cyan-500">> execute</span>
                         <a href="https://www.linkedin.com/in/gian-v-354356205/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-white/20 transition-colors">linkedin.sh</a>
                     </p>
                     <p class="text-gray-400">
-                        <span class="text-cyan-500">> execute</span> 
+                        <span class="text-cyan-500">> execute</span>
                         <a href="https://github.com/Gian-vie" target="_blank" rel="noopener noreferrer" class="text-gray-300 hover:text-white underline underline-offset-4 decoration-white/20 transition-colors">github.sh</a>
                     </p>
                 </div>
-                
+
                 <p class="text-gray-400 mt-6"><span class="text-cyan-500">root@gian:~#</span> <span class="animate-pulse text-white">_</span></p>
             </div>
-            
+
             <div class="mt-12 text-center text-[10px] text-gray-700">
                 <p>END OF FILE // SECURITY PROTOCOLS ENFORCED</p>
             </div>
@@ -1302,906 +501,29 @@
         </button>
     </div>
 
-    <!-- ==========================================
-         SWARM SCROLL ENGINE CORE (ZERO XSS, 60FPS)
-         ========================================== -->
-    <script>
-        (function () {
-            'use strict';
-
-            // Force scroll to top on page refresh
-            if ('scrollRestoration' in history) {
-                history.scrollRestoration = 'manual';
-            }
-            window.scrollTo(0, 0);
-
-            // Immutable Agent Configurations (Rule 4.3)
-            const AGENT_CONFIGS = Object.freeze([
-                Object.freeze({ name: '0xGIAN_CORE', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.10)' }),
-                Object.freeze({ name: 'APPSEC_BOT',  color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.10)' }),
-                Object.freeze({ name: 'RED_TEAM_01', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.10)' }),
-                Object.freeze({ name: 'LARAVEL_AST', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.10)' }),
-                Object.freeze({ name: 'VUE_COMPILER',color: '#10b981', bg: 'rgba(16, 185, 129, 0.10)' }),
-                Object.freeze({ name: 'RECON_DAEMON',color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.10)' }),
-                Object.freeze({ name: 'GHIDRA_DECOMP',color:'#ec4899', bg: 'rgba(236, 72, 153, 0.10)' }),
-                Object.freeze({ name: 'CLOUD_GUARD', color: '#f97316', bg: 'rgba(249, 115, 22, 0.10)' })
-            ]);
-
-            const SVG_NS = 'http://www.w3.org/2000/svg';
-            const cometsCanvas = document.getElementById('standby-comets-layer');
-            const cometsCtx = cometsCanvas ? cometsCanvas.getContext('2d') : null;
-            const standbyLogo = document.getElementById('standby-nv-logo');
-            const agentLayer = document.getElementById('agent-layer');
-            const marqueeLayer = document.getElementById('marquee-layer');
-            const toolbar = document.getElementById('faux-toolbar');
-            const btnAutoBuild = document.getElementById('btn-autobuild');
-            const autoBuildLabel = document.getElementById('autobuild-label');
-            const heroStickyWrap = document.getElementById('hero-sticky-wrap');
-            const heroEl = document.getElementById('hero');
-
-            const HERO_LOCK_BUFFER = 480;
-            let heroLockCollapsed = false;
-            let collapsedDeltaH = 0;
-            let standbyDismissed = false;
-            let smoothedScrollY = window.scrollY || 0;
-            let maxScrollY = smoothedScrollY;
-            let isSiteComplete = false;
-            let isAutoBuilding = false;
-            let autoBuildRaf = null;
-
-            const agents = [];
-            const tasks = [];
-            const activeComets = [];
-            let nextCometSpawnAt = performance.now() + 4500 + Math.random() * 4000;
-
-            // ==========================================
-            // SANTA SLEIGH 6-FRAME EASTER EGG CONTROLLER
-            // ==========================================
-            const sleighActor = document.getElementById('santa-sleigh-actor');
-            const sleighFrames = sleighActor ? Array.from(sleighActor.querySelectorAll('.sleigh-svg-frame')) : [];
-            const SLEIGH_CONFIG = Object.freeze({
-                WIDTH: 60,
-                DURATION_MS: 6000,
-                FRAME_INTERVAL_MS: 100, // 10 FPS
-                MIN_INTERVAL_MS: 15000,
-                MAX_INTERVAL_MS: 20000
-            });
-
-            const sleighFlight = {
-                active: false,
-                startTime: 0,
-                nextSpawnAt: performance.now() + 15000 + Math.random() * 5000,
-                startX: -75,
-                endX: 1995,
-                baseY: 220,
-                waveAmp: 34,
-                waveCycles: 2.5,
-                phaseOffset: 0,
-                lastFrameIdx: 0
-            };
-
-            function spawnSantaSleigh(now) {
-                if (!heroEl || !sleighActor || sleighFrames.length === 0) return;
-                const heroW = heroEl.offsetWidth || window.innerWidth;
-                const heroH = heroEl.offsetHeight || window.innerHeight;
-
-                sleighFlight.active = true;
-                sleighFlight.startTime = now;
-                sleighFlight.startX = -SLEIGH_CONFIG.WIDTH - 15;
-                sleighFlight.endX = heroW + SLEIGH_CONFIG.WIDTH + 15;
-                sleighFlight.baseY = heroH * (0.16 + Math.random() * 0.56);
-                sleighFlight.waveAmp = 24 + Math.random() * 20;
-                sleighFlight.waveCycles = 2.0 + Math.random() * 1.2;
-                sleighFlight.phaseOffset = Math.random() * Math.PI * 2;
-                sleighFlight.lastFrameIdx = -1;
-                sleighActor.style.opacity = '1';
-            }
-
-            function updateAndRenderSantaSleigh(now) {
-                if (!sleighActor || sleighFrames.length === 0) return;
-
-                if (!sleighFlight.active) {
-                    if (now >= sleighFlight.nextSpawnAt) {
-                        spawnSantaSleigh(now);
-                    }
-                    return;
-                }
-
-                const elapsed = now - sleighFlight.startTime;
-                const progress = elapsed / SLEIGH_CONFIG.DURATION_MS;
-
-                if (progress >= 1) {
-                    sleighFlight.active = false;
-                    sleighActor.style.opacity = '0';
-                    sleighFlight.nextSpawnAt = now + SLEIGH_CONFIG.MIN_INTERVAL_MS + Math.random() * (SLEIGH_CONFIG.MAX_INTERVAL_MS - SLEIGH_CONFIG.MIN_INTERVAL_MS);
-                    return;
-                }
-
-                // 1. 10 FPS discrete frame switching (100ms per frame)
-                const frameIdx = Math.floor(elapsed / SLEIGH_CONFIG.FRAME_INTERVAL_MS) % sleighFrames.length;
-                if (frameIdx !== sleighFlight.lastFrameIdx) {
-                    for (let i = 0; i < sleighFrames.length; i++) {
-                        sleighFrames[i].classList.toggle('is-active', i === frameIdx);
-                    }
-                    sleighFlight.lastFrameIdx = frameIdx;
-                }
-
-                // 2. Left-to-Right sinusoidal wave trajectory (4s across screen)
-                const totalDistX = sleighFlight.endX - sleighFlight.startX;
-                const curX = sleighFlight.startX + totalDistX * progress;
-                const omega = sleighFlight.waveCycles * Math.PI * 2;
-                const waveAngle = omega * progress + sleighFlight.phaseOffset;
-                const curY = sleighFlight.baseY + Math.sin(waveAngle) * sleighFlight.waveAmp;
-
-                // 3. Dynamic pitch rotation according to ascents and descents (dy/dx derivative)
-                const dx = totalDistX;
-                const dy = Math.cos(waveAngle) * sleighFlight.waveAmp * omega;
-                const pitchDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-
-                sleighActor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${pitchDeg.toFixed(2)}deg)`;
-            }
-
-            function resizeCometsCanvas() {
-                if (!cometsCanvas) return;
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                cometsCanvas.width = window.innerWidth * dpr;
-                cometsCanvas.height = window.innerHeight * dpr;
-                if (cometsCtx) {
-                    cometsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                }
-            }
-
-            function spawnStandbyComet(now) {
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                // Angle between 20° and 36° (streaking from top-left/mid-top toward bottom-right, or mirrored)
-                const dir = Math.random() < 0.78 ? 1 : -1;
-                const deg = 20 + Math.random() * 16;
-                const rad = deg * (Math.PI / 180);
-                const vx = Math.cos(rad) * dir;
-                const vy = Math.sin(rad);
-
-                const startX = dir === 1
-                    ? (Math.random() * vw * 0.85 - vw * 0.1)
-                    : (vw * 0.25 + Math.random() * vw * 0.85);
-                const startY = Math.random() * vh * 0.45;
-
-                const speed = 880 + Math.random() * 520; // px per second
-                const duration = 650 + Math.random() * 480; // ms
-                const tailLength = 135 + Math.random() * 115;
-                const isRedAccent = Math.random() < 0.26;
-
-                activeComets.push({
-                    x: startX,
-                    y: startY,
-                    vx: vx,
-                    vy: vy,
-                    speed: speed,
-                    tailLength: tailLength,
-                    headRadius: 1.6 + Math.random() * 0.7,
-                    bornAt: now,
-                    duration: duration,
-                    colorRgb: isRedAccent ? '239, 68, 68' : '6, 182, 212'
-                });
-            }
-
-            function updateAndRenderComets(now, orbitBlend) {
-                if (!cometsCanvas || !cometsCtx) return;
-
-                if (standbyDismissed || isSiteComplete || orbitBlend <= 0.01) {
-                    if (cometsCanvas.style.display !== 'none') {
-                        cometsCanvas.style.opacity = '0';
-                        cometsCanvas.style.display = 'none';
-                        activeComets.length = 0;
-                    }
-                    return;
-                }
-
-                cometsCanvas.style.display = 'block';
-                cometsCanvas.style.opacity = orbitBlend.toFixed(3);
-                cometsCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-                if (now >= nextCometSpawnAt && activeComets.length === 0) {
-                    spawnStandbyComet(now);
-                    nextCometSpawnAt = now + 9000 + Math.random() * 9000;
-                }
-
-                for (let i = activeComets.length - 1; i >= 0; i--) {
-                    const c = activeComets[i];
-                    const elapsed = now - c.bornAt;
-                    if (elapsed < 0) continue;
-
-                    const progress = elapsed / c.duration;
-                    if (progress >= 1) {
-                        activeComets.splice(i, 1);
-                        continue;
-                    }
-
-                    // Smooth fade-in and atmospheric burn-out envelope
-                    const alpha = Math.sin(progress * Math.PI) * 0.9;
-                    const dist = (elapsed / 1000) * c.speed;
-                    const curX = c.x + c.vx * dist;
-                    const curY = c.y + c.vy * dist;
-                    const currentTail = c.tailLength * Math.sin(Math.min(1, progress * 1.35) * (Math.PI * 0.5));
-                    const tailX = curX - c.vx * currentTail;
-                    const tailY = curY - c.vy * currentTail;
-
-                    // Tapered glowing tail
-                    const grad = cometsCtx.createLinearGradient(curX, curY, tailX, tailY);
-                    grad.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.95).toFixed(3)})`);
-                    grad.addColorStop(0.22, `rgba(${c.colorRgb}, ${(alpha * 0.65).toFixed(3)})`);
-                    grad.addColorStop(1, `rgba(${c.colorRgb}, 0)`);
-
-                    cometsCtx.save();
-                    cometsCtx.beginPath();
-                    cometsCtx.moveTo(curX, curY);
-                    cometsCtx.lineTo(tailX, tailY);
-                    cometsCtx.strokeStyle = grad;
-                    cometsCtx.lineWidth = c.headRadius * 1.15;
-                    cometsCtx.lineCap = 'round';
-                    cometsCtx.stroke();
-
-                    // Glowing comet head
-                    const headGlow = cometsCtx.createRadialGradient(curX, curY, 0, curX, curY, c.headRadius * 5.5);
-                    headGlow.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
-                    headGlow.addColorStop(0.4, `rgba(${c.colorRgb}, ${(alpha * 0.55).toFixed(3)})`);
-                    headGlow.addColorStop(1, `rgba(${c.colorRgb}, 0)`);
-
-                    cometsCtx.fillStyle = headGlow;
-                    cometsCtx.beginPath();
-                    cometsCtx.arc(curX, curY, c.headRadius * 5.5, 0, Math.PI * 2);
-                    cometsCtx.fill();
-
-                    cometsCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-                    cometsCtx.beginPath();
-                    cometsCtx.arc(curX, curY, c.headRadius, 0, Math.PI * 2);
-                    cometsCtx.fill();
-                    cometsCtx.restore();
-                }
-            }
-
-            function syncHeroStickyHeight() {
-                if (!heroLockCollapsed && heroStickyWrap && heroEl) {
-                    heroStickyWrap.style.height = (heroEl.offsetHeight + HERO_LOCK_BUFFER) + 'px';
-                }
-                resizeCometsCanvas();
-            }
-
-            window.addEventListener('resize', syncHeroStickyHeight, { passive: true });
-
-            // Math Helpers
-            function lerp(a, b, t) {
-                return a + (b - a) * t;
-            }
-            function clamp(v, min, max) {
-                return Math.max(min, Math.min(max, v));
-            }
-            function smoothstep(x) {
-                const t = clamp(x, 0, 1);
-                return t * t * (3 - 2 * t);
-            }
-
-            // Safe SVG Builder (Zero innerHTML - Rule 4.2)
-            function createCursorSVGs(color) {
-                // Arrow SVG
-                const arrowSvg = document.createElementNS(SVG_NS, 'svg');
-                arrowSvg.setAttribute('width', '20');
-                arrowSvg.setAttribute('height', '20');
-                arrowSvg.setAttribute('viewBox', '0 0 24 24');
-                arrowSvg.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.65))';
-
-                const poly = document.createElementNS(SVG_NS, 'polygon');
-                poly.setAttribute('points', '3,3 10,20 13,13 20,10');
-                poly.setAttribute('fill', color);
-                poly.setAttribute('stroke', '#000000');
-                poly.setAttribute('stroke-width', '1.5');
-                arrowSvg.appendChild(poly);
-
-                // I-Beam SVG
-                const ibeamSvg = document.createElementNS(SVG_NS, 'svg');
-                ibeamSvg.setAttribute('width', '20');
-                ibeamSvg.setAttribute('height', '20');
-                ibeamSvg.setAttribute('viewBox', '0 0 24 24');
-                ibeamSvg.style.display = 'none';
-                ibeamSvg.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.65))';
-
-                const path = document.createElementNS(SVG_NS, 'path');
-                path.setAttribute('d', 'M8,4 L16,4 M12,4 L12,20 M8,20 L16,20');
-                path.setAttribute('stroke', color);
-                path.setAttribute('stroke-width', '2.2');
-                path.setAttribute('stroke-linecap', 'round');
-                ibeamSvg.appendChild(path);
-
-                return { arrowSvg, ibeamSvg };
-            }
-
-            // Initialize 8 Autonomous Swarm Agents
-            function initAgents() {
-                AGENT_CONFIGS.forEach((cfg, idx) => {
-                    // Floating Cursor Node
-                    const cursorEl = document.createElement('div');
-                    cursorEl.className = 'swarm-cursor';
-
-                    const { arrowSvg, ibeamSvg } = createCursorSVGs(cfg.color);
-                    const pill = document.createElement('div');
-                    pill.className = 'swarm-cursor-pill';
-                    pill.style.backgroundColor = cfg.color;
-                    pill.textContent = cfg.name;
-
-                    cursorEl.appendChild(arrowSvg);
-                    cursorEl.appendChild(ibeamSvg);
-                    cursorEl.appendChild(pill);
-                    agentLayer.appendChild(cursorEl);
-
-                    agents.push({
-                        id: idx,
-                        cfg: cfg,
-                        el: cursorEl,
-                        arrowSvg: arrowSvg,
-                        ibeamSvg: ibeamSvg,
-                        pill: pill,
-                        x: window.innerWidth / 2,
-                        y: window.innerHeight / 2,
-                        tx: window.innerWidth / 2,
-                        ty: window.innerHeight / 2,
-                        mode: 'arrow',
-                        activeTask: null
-                    });
-                });
-            }
-
-            // Non-Destructive Text Node Wrapper for Typewriter Mode
-            function wrapTextNodes(rootEl) {
-                const chars = [];
-                const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
-                const textNodes = [];
-                while (walker.nextNode()) {
-                    const node = walker.currentNode;
-                    if (node.nodeValue && node.nodeValue.trim().length > 0) {
-                        textNodes.push(node);
-                    }
-                }
-                textNodes.forEach(node => {
-                    const frag = document.createDocumentFragment();
-                    const text = node.nodeValue;
-                    for (let i = 0; i < text.length; i++) {
-                        const ch = text[i];
-                        if (ch === ' ' || ch === '\n' || ch === '\t') {
-                            frag.appendChild(document.createTextNode(ch));
-                        } else {
-                            const span = document.createElement('span');
-                            span.className = 'tw-char';
-                            span.textContent = ch;
-                            frag.appendChild(span);
-                            chars.push(span);
-                        }
-                    }
-                    node.parentNode.replaceChild(frag, node);
-                });
-                return chars;
-            }
-
-            // Create Figma-style Marquee Box using pure DOM APIs
-            function createMarqueeBox(cfg, labelStr) {
-                const box = document.createElement('div');
-                box.className = 'marquee-box';
-                box.style.setProperty('--agent-color', cfg.color);
-                box.style.setProperty('--agent-bg', cfg.bg);
-
-                ['tl', 'tr', 'bl', 'br'].forEach(pos => {
-                    const h = document.createElement('div');
-                    h.className = 'marquee-handle ' + pos;
-                    box.appendChild(h);
-                });
-
-                const label = document.createElement('div');
-                label.className = 'marquee-label';
-                label.textContent = labelStr;
-                box.appendChild(label);
-
-                const dims = document.createElement('div');
-                dims.className = 'marquee-dims';
-                dims.textContent = '0 × 0 px';
-                box.appendChild(dims);
-
-                marqueeLayer.appendChild(box);
-                return { box, label, dims };
-            }
-
-            // Scan & Register Portfolio Elements into Swarm Tasks
-            function registerPortfolioTasks() {
-                let agentCounter = 0;
-
-                // Helper to add a P1->P2 Rectangle Task
-                function addRectTask(el, labelStr, heroSlot) {
-                    if (!el) return;
-                    el.classList.add('rect-build-target');
-                    const cfg = AGENT_CONFIGS[agentCounter % AGENT_CONFIGS.length];
-                    const m = createMarqueeBox(cfg, labelStr);
-                    tasks.push({
-                        type: 'rect',
-                        el: el,
-                        agentId: agentCounter % AGENT_CONFIGS.length,
-                        heroSlot: heroSlot, // null if below fold
-                        marquee: m,
-                        labelBase: labelStr,
-                        completed: false
-                    });
-                    agentCounter++;
-                }
-
-                // Helper to add an I-Beam Typewriter Task
-                function addTextTask(el, heroSlot) {
-                    if (!el) return;
-                    const chars = wrapTextNodes(el);
-                    if (chars.length === 0) return;
-                    tasks.push({
-                        type: 'text',
-                        el: el,
-                        chars: chars,
-                        agentId: agentCounter % AGENT_CONFIGS.length,
-                        heroSlot: heroSlot,
-                        completed: false
-                    });
-                    agentCounter++;
-                }
-
-                // --- 01. HERO SECTION (Sticky Lock: 40px to 490px scroll) ---
-                addRectTask(document.getElementById('hero-badge'), 'div#hero-badge', { start: 35, end: 150 });
-                addTextTask(document.querySelector('#hero h2'), { start: 70, end: 230 });
-                addTextTask(document.querySelector('#hero h3'), { start: 140, end: 380 });
-                addRectTask(document.getElementById('hero-cta'), 'a#hero-cta.btn', { start: 260, end: 430 });
-                addRectTask(document.getElementById('hero-avatar-box'), 'div#hero-avatar.hud', { start: 90, end: 470 });
-
-                // --- 02. ABOUT SECTION ---
-                document.querySelectorAll('#about h2, #about .lg\\:col-span-4 p').forEach(el => addTextTask(el, null));
-                addRectTask(document.querySelector('#about .hud-box'), 'div.hud-box.profile', null);
-                document.querySelectorAll('#about .hud-box p').forEach(el => addTextTask(el, null));
-
-                // --- 03. PROJECTS SECTION ---
-                addTextTask(document.querySelector('#projects h2'), null);
-                document.querySelectorAll('#projects .hud-box').forEach((el, idx) => {
-                    addRectTask(el, 'div.hud-box.repo-0' + (idx + 1), null);
-                });
-
-                // --- 04. EXPERIENCE SECTION ---
-                addTextTask(document.querySelector('#experience h2'), null);
-                document.querySelectorAll('#experience .exp-card').forEach((el, idx) => {
-                    addRectTask(el, 'div.exp-node-0' + (idx + 1), null);
-                });
-
-                // --- 05. EDUCATION SECTION ---
-                addTextTask(document.querySelector('#education h2'), null);
-                addRectTask(document.querySelector('#education .edu-card'), 'div.edu-record.ifrs', null);
-
-                // --- 06. CERTIFICATIONS SECTION ---
-                addTextTask(document.querySelector('#certifications h2'), null);
-                document.querySelectorAll('#certifications .hud-box').forEach((el, idx) => {
-                    addRectTask(el, 'div.cert-hash-0' + (idx + 1), null);
-                });
-
-                // --- 07. FOOTER TERMINAL ---
-                addRectTask(document.querySelector('footer'), 'footer.sec-terminal', null);
-            }
-
-            // Compute Local Progress t in [0, 1] for any task
-            function computeTaskProgress(task, rect, vh, currentVirtualScrollY) {
-                if (task.completed) return 1;
-
-                // Sticky Hero tasks are driven by maxScrollY within the 520px lock window
-                if (task.heroSlot) {
-                    return clamp((maxScrollY - task.heroSlot.start) / (task.heroSlot.end - task.heroSlot.start), 0, 1);
-                }
-
-                // Scrollytelling below-the-fold tasks:
-                // Convert current element viewport top back to what its top was at maxScrollY
-                const scrollDelta = maxScrollY - currentVirtualScrollY;
-                const effectiveTop = rect.top - scrollDelta;
-
-                const startLine = vh * 0.88;
-                const endLine = vh * 0.42;
-                return clamp((startLine - effectiveTop) / (startLine - endLine), 0, 1);
-            }
-
-            // Main 60fps Animation Loop
-            function renderLoop(now) {
-                const currentVirtualScrollY = window.scrollY + (heroLockCollapsed ? collapsedDeltaH : 0);
-                smoothedScrollY = lerp(smoothedScrollY, currentVirtualScrollY, 0.18);
-                maxScrollY = Math.max(maxScrollY, smoothedScrollY);
-
-                // If user scrolled to the very bottom of the page, ensure all tasks complete
-                const totalVirtualScrollHeight = document.documentElement.scrollHeight + (heroLockCollapsed ? collapsedDeltaH : 0);
-                const docMaxScroll = Math.max(1, totalVirtualScrollHeight - window.innerHeight);
-                const scrollFraction = clamp(maxScrollY / docMaxScroll, 0, 1);
-                const forceFinish = scrollFraction >= 0.985;
-
-                // Latch standbyDismissed permanently once scroll passes 50px so N_V never flickers back
-                if (maxScrollY >= 50 && !standbyDismissed) {
-                    standbyDismissed = true;
-                    if (standbyLogo) {
-                        standbyLogo.style.opacity = '0';
-                        standbyLogo.style.visibility = 'hidden';
-                        standbyLogo.style.display = 'none';
-                    }
-                }
-
-                // Orbit factor: 1.0 at scrollY=0, smoothly blends to 0.0 over first 50px, permanently 0 once dismissed
-                const orbitBlend = standbyDismissed ? 0 : (1 - smoothstep(maxScrollY / 50));
-
-                // Render occasional shooting stars / comets exclusively during Standby Orbit mode
-                updateAndRenderComets(now, orbitBlend);
-
-                // Update & render Santa Sleigh 6-frame wave flight inside Hero spotlight layer
-                updateAndRenderSantaSleigh(now);
-
-                // Fade & scale out central N_V standby logo as soon as scrolling begins
-                if (standbyLogo && !standbyDismissed) {
-                    if (isSiteComplete || orbitBlend <= 0.005) {
-                        standbyLogo.style.opacity = '0';
-                        standbyLogo.style.visibility = 'hidden';
-                    } else {
-                        standbyLogo.style.visibility = 'visible';
-                        standbyLogo.style.opacity = orbitBlend.toFixed(3);
-                        const logoScale = 0.88 + 0.12 * orbitBlend;
-                        standbyLogo.style.transform = `translate(-50%, -50%) scale(${logoScale.toFixed(3)})`;
-                    }
-                }
-
-                // Reset frame assignments
-                agents.forEach(ag => {
-                    ag.activeTask = null;
-                });
-
-                const vh = window.innerHeight;
-                const vw = window.innerWidth;
-                let completedCount = 0;
-
-                tasks.forEach(task => {
-                    const rect = task.el.getBoundingClientRect();
-
-                    // Hidden desktop elements on mobile (e.g. lg:flex profile avatar when on phone)
-                    if (rect.width === 0 && rect.height === 0) {
-                        task.completed = true;
-                        completedCount++;
-                        return;
-                    }
-
-                    let localT = forceFinish ? 1 : computeTaskProgress(task, rect, vh, currentVirtualScrollY);
-
-                    if (localT >= 0.995 && !task.completed) {
-                        task.completed = true;
-                        localT = 1;
-                        if (task.type === 'rect') {
-                            task.el.classList.add('built-complete');
-                            task.el.style.opacity = '1';
-                            task.el.style.clipPath = 'none';
-                            task.marquee.box.style.opacity = '0';
-                        } else if (task.type === 'text') {
-                            task.chars.forEach(c => {
-                                c.classList.add('typed');
-                                c.classList.remove('just-typed');
-                            });
-                        }
-                    }
-
-                    if (task.completed) {
-                        completedCount++;
-                        if (task.type === 'rect' && document.body.classList.contains('show-wireframes')) {
-                            task.marquee.box.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
-                            task.marquee.box.style.width = `${rect.width}px`;
-                            task.marquee.box.style.height = `${rect.height}px`;
-                        }
-                        return;
-                    }
-
-                    // Active build state (0 < localT < 1)
-                    if (localT > 0.005) {
-                        const agent = agents[task.agentId];
-
-                        if (task.type === 'rect') {
-                            const dragT = smoothstep((localT - 0.06) / 0.94);
-                            const curW = rect.width * dragT;
-                            const curH = rect.height * dragT;
-                            const rightInset = ((1 - dragT) * 100).toFixed(2);
-                            const bottomInset = ((1 - dragT) * 100).toFixed(2);
-
-                            task.el.style.opacity = '1';
-                            task.el.style.clipPath = `inset(0% ${rightInset}% ${bottomInset}% 0% round 8px)`;
-
-                            // Update Marquee Selection Box P1 -> P2
-                            task.marquee.box.style.opacity = '1';
-                            task.marquee.box.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
-                            task.marquee.box.style.width = `${Math.max(4, curW)}px`;
-                            task.marquee.box.style.height = `${Math.max(4, curH)}px`;
-                            task.marquee.label.textContent = `${task.labelBase} • P1(${Math.round(rect.left)},${Math.round(rect.top)})`;
-                            task.marquee.dims.textContent = `${Math.round(curW)} × ${Math.round(curH)} px`;
-
-                            agent.activeTask = task;
-                            agent.mode = 'arrow';
-                            agent.tx = rect.left + curW;
-                            agent.ty = rect.top + curH;
-                        } else if (task.type === 'text') {
-                            const totalChars = task.chars.length;
-                            const targetIdx = Math.floor(localT * totalChars);
-                            let activeCharEl = null;
-
-                            for (let i = 0; i < totalChars; i++) {
-                                const chEl = task.chars[i];
-                                if (i <= targetIdx) {
-                                    chEl.classList.add('typed');
-                                    if (i === targetIdx) {
-                                        chEl.classList.add('just-typed');
-                                        activeCharEl = chEl;
-                                    } else {
-                                        chEl.classList.remove('just-typed');
-                                    }
-                                }
-                            }
-
-                            if (activeCharEl) {
-                                const cRect = activeCharEl.getBoundingClientRect();
-                                agent.activeTask = task;
-                                agent.mode = 'ibeam';
-                                agent.tx = cRect.right + 2;
-                                agent.ty = cRect.top + cRect.height * 0.5;
-                            }
-                        }
-                    }
-                });
-
-                // Collapse Sticky Hero Lock buffer seamlessly once Hero tasks are done & user reaches #about
-                if (!heroLockCollapsed && heroStickyWrap && heroEl && window.scrollY >= HERO_LOCK_BUFFER) {
-                    const allHeroDone = tasks.every(t => !t.heroSlot || t.completed);
-                    if (allHeroDone) {
-                        const prevWrapHeight = heroStickyWrap.offsetHeight;
-                        const currentY = window.scrollY;
-                        heroLockCollapsed = true;
-                        standbyDismissed = true;
-                        if (standbyLogo) {
-                            standbyLogo.style.display = 'none';
-                        }
-
-                        heroStickyWrap.style.height = 'auto';
-                        heroEl.classList.remove('sticky', 'top-16');
-
-                        const newWrapHeight = heroStickyWrap.offsetHeight;
-                        const deltaH = Math.max(0, prevWrapHeight - newWrapHeight);
-                        collapsedDeltaH = deltaH;
-
-                        if (deltaH > 0) {
-                            const htmlEl = document.documentElement;
-                            htmlEl.classList.remove('scroll-smooth');
-                            htmlEl.style.scrollBehavior = 'auto';
-                            window.scrollTo(0, Math.max(0, currentY - deltaH));
-                            // Force layout reflow so instant scroll jump settles in the same frame
-                            void htmlEl.offsetHeight;
-                            htmlEl.style.scrollBehavior = '';
-                            htmlEl.classList.add('scroll-smooth');
-                        }
-                    }
-                }
-
-                // Compute overall completion progress
-                const overallProgress = tasks.length > 0 ? completedCount / tasks.length : 1;
-
-                // Update Agent Cursor Trajectories (Organized 3D Tilted Ring Orbit <-> Active Work / Bottom-Right Idle Dock)
-                const isMobile = vw < 768;
-                const centerX = vw * 0.5;
-                const centerY = vh * 0.46;
-
-                // Calibrated 3D tilted elliptical ring for text-6xl/text-8xl N_V logo
-                const rx = isMobile ? Math.min(vw * 0.38, 130) : 175;
-                const ry = isMobile ? 22 : 30;
-                const tiltAngle = -16 * (Math.PI / 180);
-                const cosTilt = Math.cos(tiltAngle);
-                const sinTilt = Math.sin(tiltAngle);
-                const orbitSpeed = 0.00145;
-
-                // Smoothly hide cursor name pills during initial orbit (orbitBlend > 0.5)
-                const pillOpacity = clamp((0.65 - orbitBlend) * 2.5, 0, 1);
-
-                // Bottom-Right Mini-Orbit Dock coordinates for idle agents during page build
-                const dockCenterX = vw - 90;
-                const dockCenterY = vh - 90;
-
-                agents.forEach((ag, i) => {
-                    const phase = (i / agents.length) * Math.PI * 2;
-                    const theta = now * orbitSpeed + phase;
-
-                    // Unrotated ellipse coordinates (sin(theta) < 0 is the upper/back half behind N_V)
-                    const ex = Math.cos(theta) * rx;
-                    const ey = Math.sin(theta) * ry;
-                    const depth = Math.sin(theta); // -1 (farthest behind N_V) to +1 (closest in front of N_V)
-
-                    // Apply -16 deg 2D rotation for the tilted ring path
-                    const standbyOrbitX = centerX + (ex * cosTilt - ey * sinTilt) - 6;
-                    const standbyOrbitY = centerY + (ex * sinTilt + ey * cosTilt) - 6;
-
-                    // Active Build or Bottom-Right Idle Mini-Orbit
-                    let buildTargetX = ag.tx;
-                    let buildTargetY = ag.ty;
-
-                    if (!ag.activeTask) {
-                        const miniRadiusX = 24 + (i % 3) * 6;
-                        const miniRadiusY = 18 + (i % 2) * 6;
-                        const miniSpeed = 0.0022 + (i % 3) * 0.0004;
-                        buildTargetX = dockCenterX + Math.cos(now * miniSpeed + phase) * miniRadiusX;
-                        buildTargetY = dockCenterY + Math.sin(now * miniSpeed + phase) * miniRadiusY;
-                        ag.mode = 'arrow';
-                    }
-
-                    // Blend smoothly between initial central N_V orbit (orbitBlend = 1) and active/dock state (orbitBlend = 0)
-                    const finalX = lerp(buildTargetX, standbyOrbitX, orbitBlend);
-                    const finalY = lerp(buildTargetY, standbyOrbitY, orbitBlend);
-
-                    ag.x = lerp(ag.x, finalX, 0.24);
-                    ag.y = lerp(ag.y, finalY, 0.24);
-
-                    // 3D Depth scale and true z-index interleaving with #standby-nv-logo (z-index: 9995)
-                    const orbitDepthScale = 0.92 + 0.16 * depth;
-                    const currentScale = lerp(1.0, orbitDepthScale, orbitBlend);
-
-                    if (orbitBlend > 0.05) {
-                        ag.el.style.zIndex = depth < 0 ? '9990' : '9999';
-                    } else {
-                        ag.el.style.zIndex = '9999';
-                    }
-
-                    ag.pill.style.opacity = pillOpacity.toFixed(2);
-                    ag.el.style.transform = `translate3d(${ag.x.toFixed(1)}px, ${ag.y.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
-
-                    if (ag.mode === 'ibeam' && orbitBlend < 0.3) {
-                        ag.arrowSvg.style.display = 'none';
-                        ag.ibeamSvg.style.display = 'block';
-                    } else {
-                        ag.arrowSvg.style.display = 'block';
-                        ag.ibeamSvg.style.display = 'none';
-                    }
-                });
-
-                // Clean Exit at >= 99% completion (Rule 2.6)
-                if ((overallProgress >= 0.99 || forceFinish) && !isSiteComplete) {
-                    isSiteComplete = true;
-                    stopAutoBuild();
-
-                    // Ensure 100% of DOM is cleanly revealed
-                    tasks.forEach(t => {
-                        t.completed = true;
-                        if (t.type === 'rect') {
-                            t.el.classList.add('built-complete');
-                            t.el.style.opacity = '1';
-                            t.el.style.clipPath = 'none';
-                            t.marquee.box.style.opacity = '0';
-                        } else if (t.type === 'text') {
-                            t.chars.forEach(c => {
-                                c.classList.add('typed');
-                                c.classList.remove('just-typed');
-                            });
-                        }
-                    });
-
-                    agents.forEach(ag => {
-                        ag.el.style.opacity = '0';
-                    });
-                    marqueeLayer.style.opacity = '0';
-                    setTimeout(() => {
-                        if (toolbar) {
-                            toolbar.style.opacity = '0';
-                            toolbar.style.transform = 'translate(-50%, 16px)';
-                            toolbar.style.pointerEvents = 'none';
-                        }
-                    }, 600);
-                }
-
-                requestAnimationFrame(renderLoop);
-            }
-
-            // Showcase Auto-Build Mode
-            function stopAutoBuild() {
-                isAutoBuilding = false;
-                if (autoBuildRaf) {
-                    cancelAnimationFrame(autoBuildRaf);
-                    autoBuildRaf = null;
-                }
-                if (autoBuildLabel) autoBuildLabel.textContent = 'scroll';
-            }
-
-            function stepAutoBuild() {
-                if (!isAutoBuilding || isSiteComplete) {
-                    stopAutoBuild();
-                    return;
-                }
-                window.scrollBy(0, 18);
-                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-                    stopAutoBuild();
-                    return;
-                }
-                autoBuildRaf = requestAnimationFrame(stepAutoBuild);
-            }
-
-            if (btnAutoBuild) {
-                btnAutoBuild.addEventListener('click', () => {
-                    if (isSiteComplete) return;
-                    if (isAutoBuilding) {
-                        stopAutoBuild();
-                    } else {
-                        isAutoBuilding = true;
-                        if (autoBuildLabel) autoBuildLabel.textContent = 'auto';
-                        autoBuildRaf = requestAnimationFrame(stepAutoBuild);
-                    }
-                });
-            }
-
-            // Cancel Auto-Build immediately on user wheel or touch
-            window.addEventListener('wheel', () => {
-                if (isAutoBuilding) stopAutoBuild();
-            }, { passive: true });
-            window.addEventListener('touchstart', () => {
-                if (isAutoBuilding) stopAutoBuild();
-            }, { passive: true });
-
-            // ==========================================
-            // HERO INTERACTIVE CONSTELLATION SPOTLIGHT
-            // ==========================================
-            function initHeroSpotlight() {
-                const revealLayer = document.getElementById('hero-bg-reveal');
-                if (!heroEl || !revealLayer) return;
-
-                let targetSpotX = heroEl.offsetWidth * 0.5;
-                let targetSpotY = heroEl.offsetHeight * 0.5;
-                let curSpotX = targetSpotX;
-                let curSpotY = targetSpotY;
-                let isPointerInside = false;
-
-                function updateSpotlightCoords(clientX, clientY) {
-                    const rect = heroEl.getBoundingClientRect();
-                    if (clientY >= rect.top - 40 && clientY <= rect.bottom + 40) {
-                        targetSpotX = clientX - rect.left;
-                        targetSpotY = clientY - rect.top;
-                        isPointerInside = true;
-                        heroEl.style.setProperty('--spot-opacity', '1');
-                    } else {
-                        isPointerInside = false;
-                        heroEl.style.setProperty('--spot-opacity', '0');
-                    }
-                }
-
-                window.addEventListener('mousemove', (e) => {
-                    updateSpotlightCoords(e.clientX, e.clientY);
-                }, { passive: true });
-
-                window.addEventListener('touchmove', (e) => {
-                    if (e.touches && e.touches.length > 0) {
-                        updateSpotlightCoords(e.touches[0].clientX, e.touches[0].clientY);
-                    }
-                }, { passive: true });
-
-                document.addEventListener('mouseleave', () => {
-                    isPointerInside = false;
-                    heroEl.style.setProperty('--spot-opacity', '0');
-                }, { passive: true });
-
-                function animateSpotlight() {
-                    if (isPointerInside) {
-                        curSpotX = lerp(curSpotX, targetSpotX, 0.16);
-                        curSpotY = lerp(curSpotY, targetSpotY, 0.16);
-                        heroEl.style.setProperty('--spot-x', `${curSpotX.toFixed(1)}px`);
-                        heroEl.style.setProperty('--spot-y', `${curSpotY.toFixed(1)}px`);
-                    }
-                    requestAnimationFrame(animateSpotlight);
-                }
-                requestAnimationFrame(animateSpotlight);
-            }
-
-            // Initialize on DOMContentLoaded
-            window.addEventListener('DOMContentLoaded', () => {
-                syncHeroStickyHeight();
-                initAgents();
-                registerPortfolioTasks();
-                initHeroSpotlight();
-                requestAnimationFrame(renderLoop);
-            });
-        })();
-    </script>
+    <!-- Modular Scripts (Ordered by dependency; compatible with both file:// and HTTP) -->
+    <!-- Config & Core -->
+    <script defer src="js/config/swarm.config.js"></script>
+    <script defer src="js/core/math.js"></script>
+    <script defer src="js/core/dom.js"></script>
+
+    <!-- SVG Graphics -->
+    <script defer src="js/graphics/constellations.js"></script>
+    <script defer src="js/graphics/santa-sleigh-svg.js"></script>
+
+    <!-- Visual Effects -->
+    <script defer src="js/effects/hero-spotlight.js"></script>
+    <script defer src="js/effects/standby-comets.js"></script>
+    <script defer src="js/effects/santa-sleigh.js"></script>
+
+    <!-- Swarm Scroll Engine -->
+    <script defer src="js/swarm/marquee.js"></script>
+    <script defer src="js/swarm/agents.js"></script>
+    <script defer src="js/swarm/tasks.js"></script>
+    <script defer src="js/swarm/auto-build.js"></script>
+    <script defer src="js/swarm/engine.js"></script>
+
+    <!-- Entry Point -->
+    <script defer src="js/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,88 @@
+/* ==========================================
+   HAKAI-STYLE HERO FULL-BLEED CONSTELLATION REVEAL
+   ========================================== */
+#hero {
+    --spot-x: 50%;
+    --spot-y: 50%;
+    --spot-opacity: 0;
+}
+
+/* Faint ambient star chart base so the sky is subtly perceptible even before hover */
+#hero-bg-base {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.14;
+}
+
+/* Spotlight-masked real constellation chart revealed on mouse movement */
+#hero-bg-reveal {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 0.45s ease;
+    -webkit-mask-image: radial-gradient(
+        430px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.72) 45%,
+        rgba(0, 0, 0, 0.18) 72%,
+        transparent 100%
+    );
+    mask-image: radial-gradient(
+        430px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.72) 45%,
+        rgba(0, 0, 0, 0.18) 72%,
+        transparent 100%
+    );
+    will-change: opacity;
+}
+
+#hero-bg-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 0.45s ease;
+    background: radial-gradient(
+        480px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(6, 182, 212, 0.11),
+        rgba(239, 68, 68, 0.06) 45%,
+        transparent 80%
+    );
+}
+
+/* ==========================================
+   SANTA SLEIGH 6-FRAME EASTER EGG (NIGHT-GOLD, 60PX, 10FPS)
+   ========================================== */
+#santa-sleigh-actor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    will-change: transform, opacity;
+    transform-origin: 50% 50%;
+    filter: invert(92%) sepia(18%) saturate(450%) hue-rotate(350deg) brightness(105%) contrast(98%)
+        drop-shadow(0 0 6px rgba(253, 224, 71, 0.35));
+}
+
+.sleigh-svg-frame {
+    position: absolute;
+    inset: 0;
+    width: 60px;
+    height: 24px;
+    display: none;
+    pointer-events: none;
+}
+
+.sleigh-svg-frame.is-active {
+    display: block;
+}
